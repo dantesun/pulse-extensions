@@ -13,9 +13,9 @@
     "tw": "桌面群組、專案堆疊、多螢幕版面及程式塢。"
   },
   "description": {
-    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.30 需要 Pulse 1.0.62 或更高版本。",
-    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.30 requires Pulse 1.0.62 or later.",
-    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.30 需要 Pulse 1.0.62 或更新版本。"
+    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.31 需要 Pulse 1.0.62 或更高版本。",
+    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.31 requires Pulse 1.0.62 or later.",
+    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.31 需要 Pulse 1.0.62 或更新版本。"
   },
   "category": "tools",
   "icon": {
@@ -23,8 +23,39 @@
     "color": "#2563EB"
   },
   "license": "MIT",
-  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.30",
+  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.31",
   "versions": [
+    {
+      "version": "1.0.31",
+      "released": "2026-12-13",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "2a482898d457988ea411d9591374868ec5c02b159e8e96571649d371f6607e09",
+      "resources": [
+        "settings.own",
+        "files.readDirectory",
+        "files.watchDirectory",
+        "files.open",
+        "operations.own",
+        "files.transferToDirectory",
+        "files.transferFromDirectory"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.31/pulse.desktop-1.0.31.pulse-ext",
+        "size": 4489658,
+        "sha256": "29e7cd0f4cbf4e9482ec1383182b6d6144a4238120470b235d73542defea28b4"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.31/pulse.desktop-1.0.31.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "f8eef9f1164d229a1ad972b9132d81ebe6695bb495d405033e4a211ca5bf09d6"
+      },
+      "notes": {
+        "zh": "流转栏设为「常驻」时，最大化窗口会在栏的上方停住，底部工具栏和状态栏不再被遮挡。预留高度随流转栏大小和屏幕缩放调整。切换到自动隐藏、智能隐藏或演示模式时释放空间。无边框全屏应用占满屏幕时，可将鼠标停在屏幕底边唤出流转栏。",
+        "en": "When the Flow Bar is always visible, maximized windows leave room for it so bottom toolbars and status bars stay visible. The reserved space adjusts to the bar size and display scaling. Auto-hide, smart hide and presentation mode release that space. In borderless full-screen apps, pause the pointer at the bottom edge to reveal the Flow Bar.",
+        "tw": "流轉欄設為「常駐」時，最大化視窗會在流轉欄上方留出空間，底部工具列和狀態列不再被遮住。預留高度會隨流轉欄大小和螢幕縮放比例調整。切換到自動隱藏、智慧隱藏或簡報模式時會釋放空間。無外框全螢幕應用程式占滿螢幕時，可將滑鼠停在螢幕底部邊緣叫出流轉欄。"
+      }
+    },
     {
       "version": "1.0.30",
       "released": "2026-12-13",
