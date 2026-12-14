@@ -33,6 +33,31 @@
   ],
   "versions": [
     {
+      "version": "1.1.8",
+      "released": "2026-12-14",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "654ba6f1944c01218c5b26242cb6d7e74131fdeefce201aeb5007269499b1c91",
+      "resources": [
+        "settings.own"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.8/pulse.7zip-1.1.8.pulse-ext",
+        "size": 2667070,
+        "sha256": "810eb1713a17965106af92f17db2a07bae811559cc73ffbf9438cfc6831c73cd"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.8/pulse.7zip-1.1.8.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "948e1941b5b3ad65ef0198dd1e969cf31f09af7610cd66308b698696e35095f5"
+      },
+      "notes": {
+        "zh": "修复部分电脑上因系统 C++ 运行库版本过旧导致的插件启动崩溃，以及预览 7z、RAR 等文件时可能误报「需要压缩包插件」的问题。插件和解压进程现已自带所需运行库。更新后请重启 Pulse。",
+        "tw": "修正部分電腦因系統 C++ 執行階段版本過舊導致外掛程式啟動時當機，以及預覽 7z、RAR 等檔案時可能誤報缺少壓縮檔外掛程式的問題。外掛程式與解壓縮程序已內建所需的執行階段。更新後請重新啟動 Pulse。",
+        "en": "Fixed a startup crash on PCs with older Visual C++ runtimes that could leave 7z and RAR previews reporting a missing archive plugin. The plugin and its worker now include the runtime they need. Restart Pulse after updating."
+      }
+    },
+    {
       "version": "1.1.7",
       "released": "2026-12-12",
       "minPulse": "1.0.62",
