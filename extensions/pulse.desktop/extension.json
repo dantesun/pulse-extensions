@@ -26,6 +26,37 @@
   "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.31",
   "versions": [
     {
+      "version": "1.0.32",
+      "released": "2026-12-14",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "c8fdc61f25bf088adcb9b417cf46d728f33d67325e43fd648e2bc5217eead466",
+      "resources": [
+        "settings.own",
+        "files.readDirectory",
+        "files.watchDirectory",
+        "files.open",
+        "operations.own",
+        "files.transferToDirectory",
+        "files.transferFromDirectory"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.32/pulse.desktop-1.0.32.pulse-ext",
+        "size": 4535747,
+        "sha256": "91effb3199be90d1a4a0413e7c76f9d7c374d5df79a21013f3e43e1149585d51"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.32/pulse.desktop-1.0.32.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "dd6995a1501c7e881f5fb9479103ba916d91a48c3b725e6b0533969c6f72467a"
+      },
+      "notes": {
+        "zh": "流转栏改为原位高亮，鼠标划过时图标不再放大、上浮或带动相邻图标。悬停运行中的应用可查看实时窗口缩略图。优化桌面图标贴边、拖放落点、小组件详情显示与日历刷新。 已知问题：部分情况下点击缩略图可能无法将窗口切到前台，小组件首次显示可能延迟。",
+        "en": "Flow Bar icons stay in place with a subtle hover highlight. Hover over running apps to see live window previews. Improved desktop edge placement, drop targeting, widget detail rendering and calendar refreshes. Known issues: a preview click may not bring a window to the foreground, and widget details may be slow to appear.",
+        "tw": "流轉欄改為原位醒目提示，滑鼠移過時圖示不再放大、上浮或帶動相鄰圖示。停留在執行中的應用程式上可查看即時視窗縮圖。改善桌面圖示貼邊、拖放位置、小工具詳情顯示與日曆更新。 已知問題：部分情況下點擊縮圖可能無法將視窗切換至前景，小工具首次顯示可能延遲。"
+      }
+    },
+    {
       "version": "1.0.31",
       "released": "2026-12-13",
       "minPulse": "1.0.62",
