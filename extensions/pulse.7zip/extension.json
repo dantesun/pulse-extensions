@@ -8,14 +8,14 @@
     "tw": "7-Zip 壓縮與解壓縮"
   },
   "summary": {
-    "zh": "支持 7z、ZIP、RAR 和 DMG 镜像的浏览与解压，提供压缩预设、密码管理、分卷压缩和校验。",
-    "tw": "支援瀏覽及解壓縮 7z、ZIP、RAR 和 DMG 映像檔，提供壓縮預設、密碼管理、分割壓縮和校驗。",
-    "en": "Browse and extract 7z, ZIP, RAR and DMG. Save presets, manage passwords, split archives and verify files."
+    "zh": "浏览和解压 7z、ZIP、RAR 与 DMG。在「压缩包信息」中查看空间分布、定位大文件、检查路径风险和完整性。",
+    "tw": "瀏覽及解壓縮 7z、ZIP、RAR 與 DMG。在「壓縮檔資訊」中檢視空間分佈、定位大檔案、檢查路徑風險與完整性。",
+    "en": "Browse and extract 7z, ZIP, RAR and DMG. Inspect storage, find large files and check archive integrity."
   },
   "description": {
-    "zh": "支持只读浏览、预览和提取 DMG 中的 HFS+ 与 APFS 卷。右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
-    "en": "Browse, preview and extract HFS+ and APFS volumes in DMG images. Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine.",
-    "tw": "支援唯讀瀏覽、預覽及解壓縮 DMG 中的 HFS+ 與 APFS 卷宗。按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。"
+    "zh": "右键压缩包选择「压缩包信息」，可查看成员属性、压缩率、注释和类型分布，定位大文件，检查路径风险、同名冲突和完整性。支持单独解压和计算 SHA-256。支持只读浏览、预览和提取 DMG 中的 HFS+ 与 APFS 卷。右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
+    "tw": "在壓縮檔上按右鍵選擇「壓縮檔資訊」，可檢視項目屬性、壓縮率、註解與類型分佈，定位大檔案，檢查路徑風險、同名衝突與完整性。支援單獨解壓縮與計算 SHA-256。支援唯讀瀏覽、預覽及解壓縮 DMG 中的 HFS+ 與 APFS 卷宗。按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。",
+    "en": "Right-click an archive and choose Archive info to inspect sizes, compression, properties, comments and file types. Locate large files, flag unsafe paths and name conflicts, test integrity, extract an item or compute its SHA-256. Browse, preview and extract HFS+ and APFS volumes in DMG images. Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine."
   },
   "category": "fileops",
   "icon": {
@@ -33,6 +33,31 @@
     "dmg"
   ],
   "versions": [
+    {
+      "version": "1.1.10",
+      "released": "2026-12-17",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "af77b669738858bd381b7ec8ec2246aa0d159f315b17f88e1642124e82a42e6d",
+      "resources": [
+        "settings.own"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.10/pulse.7zip-1.1.10.pulse-ext",
+        "size": 2834777,
+        "sha256": "483f6e579a848ef21185cd74dbe1ca0811f7f17fc3de2c56a70b8d900adba3e8"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.10/pulse.7zip-1.1.10.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "a76ca9406fff0a50747f3f513ccf2c30ce68f3b3a722a443930a141ba0e376b6"
+      },
+      "notes": {
+        "zh": "右键压缩包选择「压缩包信息」，可查看成员属性、压缩率、注释和类型分布，定位大文件，检查路径风险、同名冲突和完整性。支持单独解压和计算 SHA-256。支持深浅主题、高分屏和长文件名。更新后请重启 Pulse。",
+        "en": "Right-click an archive and choose Archive info to inspect sizes, compression, properties, comments and file types. Locate large files, flag unsafe paths and name conflicts, test integrity, extract an item or compute its SHA-256. Supports dark and light themes, high-DPI screens and long filenames. Restart Pulse after updating.",
+        "tw": "在壓縮檔上按右鍵選擇「壓縮檔資訊」，可檢視項目屬性、壓縮率、註解與類型分佈，定位大檔案，檢查路徑風險、同名衝突與完整性。支援單獨解壓縮與計算 SHA-256。支援深淺色佈景主題、高解析度螢幕及長檔名。更新後請重新啟動 Pulse。"
+      }
+    },
     {
       "version": "1.1.9",
       "released": "2026-12-17",
