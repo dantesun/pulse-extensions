@@ -8,14 +8,14 @@
     "tw": "7-Zip 壓縮與解壓縮"
   },
   "summary": {
-    "zh": "压缩预设、密码管理、分别压缩和压缩后校验。支持智能解压、浏览加密压缩包、修复 ZIP 文件名乱码。",
-    "en": "Compression presets, password manager, batch archives, verification, smart extraction and ZIP filename repair.",
-    "tw": "壓縮預設、密碼管理、分別壓縮與壓縮後測試。支援智慧解壓縮、瀏覽加密壓縮檔與修復 ZIP 檔名亂碼。"
+    "zh": "支持 7z、ZIP、RAR 和 DMG 镜像的浏览与解压，提供压缩预设、密码管理、分卷压缩和校验。",
+    "tw": "支援瀏覽及解壓縮 7z、ZIP、RAR 和 DMG 映像檔，提供壓縮預設、密碼管理、分割壓縮和校驗。",
+    "en": "Browse and extract 7z, ZIP, RAR and DMG. Save presets, manage passwords, split archives and verify files."
   },
   "description": {
-    "zh": "右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
-    "en": "Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine.",
-    "tw": "按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。"
+    "zh": "支持只读浏览、预览和提取 DMG 中的 HFS+ 与 APFS 卷。右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
+    "en": "Browse, preview and extract HFS+ and APFS volumes in DMG images. Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine.",
+    "tw": "支援唯讀瀏覽、預覽及解壓縮 DMG 中的 HFS+ 與 APFS 卷宗。按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。"
   },
   "category": "fileops",
   "icon": {
@@ -29,9 +29,35 @@
     "7z",
     "zip",
     "rar",
-    "压缩"
+    "压缩",
+    "dmg"
   ],
   "versions": [
+    {
+      "version": "1.1.9",
+      "released": "2026-12-17",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "002fa1b8f0df56fc1a91753082166586ca265c011d1d8c41df1e473a8ae6a513",
+      "resources": [
+        "settings.own"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.9/pulse.7zip-1.1.9.pulse-ext",
+        "size": 2738284,
+        "sha256": "ca06a36a27a541f602ee5b37095ead25ab6d8699f32261b893b01c9a278357ec"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.9/pulse.7zip-1.1.9.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "8156f7c7622c632a24f7b0f3df625c9782f36047b210bf0bb49cb1f74ebb4aeb"
+      },
+      "notes": {
+        "zh": "支持只读浏览和快速预览 DMG 镜像，可从 HFS+ 和 APFS 卷提取单个文件、所选文件夹或全部内容。多个卷分开显示，浏览时无需先解压整个分区。可在插件设置里单独选择关联 DMG，默认关闭。部分加密镜像无法打开。更新后请重启 Pulse。",
+        "en": "Browse and preview DMG images in read-only mode. Extract individual files, selected folders or all contents from HFS+ and APFS volumes. Volumes appear separately and open on demand without unpacking entire partitions. DMG file association is optional and off by default. Some encrypted images cannot be opened. Restart Pulse after updating.",
+        "tw": "支援唯讀瀏覽和快速預覽 DMG 映像檔，可從 HFS+ 和 APFS 卷宗解壓縮單一檔案、所選資料夾或全部內容。多個卷宗分開顯示，瀏覽時無須先解壓縮整個分割區。可在外掛程式設定中單獨選擇關聯 DMG，預設關閉。部分加密映像檔無法開啟。更新後請重新啟動 Pulse。"
+      }
+    },
     {
       "version": "1.1.8",
       "released": "2026-12-14",
