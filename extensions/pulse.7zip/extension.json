@@ -8,14 +8,14 @@
     "tw": "7-Zip 壓縮與解壓縮"
   },
   "summary": {
-    "zh": "浏览和解压 7z、ZIP、RAR 与 DMG。在「压缩包信息」中查看空间分布、定位大文件、检查路径风险和完整性。",
-    "tw": "瀏覽及解壓縮 7z、ZIP、RAR 與 DMG。在「壓縮檔資訊」中檢視空間分佈、定位大檔案、檢查路徑風險與完整性。",
-    "en": "Browse and extract 7z, ZIP, RAR and DMG. Inspect storage, find large files and check archive integrity."
+    "zh": "支持 7z、ZIP、RAR 与 DMG 浏览和解压。支持新窗格的 Pulse 可在「打开浏览」时直接查看成员详情和压缩包概览。",
+    "tw": "支援 7z、ZIP、RAR 與 DMG 瀏覽和解壓縮。支援新窗格的 Pulse 可在「開啟瀏覽」時直接檢視項目詳細資料和壓縮檔概覽。",
+    "en": "Browse and extract 7z, ZIP, RAR and DMG. Compatible Pulse builds show archive details in the file pane."
   },
   "description": {
-    "zh": "右键压缩包选择「压缩包信息」，可查看成员属性、压缩率、注释和类型分布，定位大文件，检查路径风险、同名冲突和完整性。支持单独解压和计算 SHA-256。支持只读浏览、预览和提取 DMG 中的 HFS+ 与 APFS 卷。右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
-    "tw": "在壓縮檔上按右鍵選擇「壓縮檔資訊」，可檢視項目屬性、壓縮率、註解與類型分佈，定位大檔案，檢查路徑風險、同名衝突與完整性。支援單獨解壓縮與計算 SHA-256。支援唯讀瀏覽、預覽及解壓縮 DMG 中的 HFS+ 與 APFS 卷宗。按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。",
-    "en": "Right-click an archive and choose Archive info to inspect sizes, compression, properties, comments and file types. Locate large files, flag unsafe paths and name conflicts, test integrity, extract an item or compute its SHA-256. Browse, preview and extract HFS+ and APFS volumes in DMG images. Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine."
+    "zh": "在支持压缩包窗格的 Pulse 中，右键选择「打开浏览」，即可在当前标签页查看大小、压缩率、校验值和注释，按类型分析空间占用、定位大文件、测试完整性或单独解压。文字、背景和选中效果跟随主列表。Pulse 1.0.64 及更早版本保留普通浏览，不支持内嵌信息区。此版本移除了独立的「压缩包信息」菜单和弹窗。支持只读浏览、预览和提取 DMG 中的 HFS+ 与 APFS 卷。右键文件即可快速压缩或智能解压。通过“添加到压缩包…”保存常用预设，多选时可分别压缩，还可自定义分卷大小并在压缩后校验。支持直接浏览加密压缩包，可选择在解压成功后把密码保存到插件的密码管理器，由当前 Windows 账户加密保护。预设不保存密码。遇到 ZIP 文件名乱码，可先切换编码预览，再只读浏览或解压，原包保持不变。支持 7z、ZIP、RAR、tar.gz 等格式的读取与解压，以及 CRC32、SHA-1 和 SHA-256 校验。使用官方 7-Zip 26.00 引擎。",
+    "tw": "在支援壓縮檔窗格的 Pulse 中，按右鍵選擇「開啟瀏覽」，即可在目前分頁檢視大小、壓縮率、校驗值和註解，依類型分析空間使用量、定位大型檔案、測試完整性或單獨解壓縮。文字、背景與選取效果跟隨主清單。Pulse 1.0.64 及更早版本保留一般瀏覽，不支援內嵌資訊區。此版本移除了獨立的「壓縮檔資訊」選單及彈出視窗。支援唯讀瀏覽、預覽及解壓縮 DMG 中的 HFS+ 與 APFS 卷宗。按右鍵即可快速壓縮或智慧解壓縮。在「加入壓縮檔」中儲存常用預設，多選時可分別壓縮、自訂分割大小並在壓縮後測試。可直接瀏覽加密壓縮檔，並於解壓縮成功後選擇將密碼儲存到目前 Windows 帳戶的密碼管理員。預設不儲存密碼。若 ZIP 檔名出現亂碼，可先切換編碼預覽，再唯讀瀏覽或解壓縮，保留原始壓縮檔。支援讀取與解壓縮 7z、ZIP、RAR、tar.gz 等格式，以及 CRC32、SHA-1 與 SHA-256 校驗。使用官方 7-Zip 26.00 引擎。",
+    "en": "In Pulse builds with archive pane support, choose Open archive to inspect entries, compression, checksums, comments and disk usage in the current tab. Locate large files, test integrity and extract individual items. Text and selection follow the file list. Pulse 1.0.64 and earlier retain standard browsing without the inline view. This release removes the separate Archive info command and window. Browse, preview and extract HFS+ and APFS volumes in DMG images. Right-click to compress or extract. Open Add to archive to save presets, create one archive per item, choose split sizes and verify results. Browse encrypted archives and optionally save passwords to the extension’s password manager after successful extraction. Presets exclude passwords. For garbled ZIP names, preview another encoding, then browse read-only or extract without changing the original ZIP. Read and extract 7z, ZIP, RAR, tar.gz and other formats. Check CRC32, SHA-1 and SHA-256. Includes the official 7-Zip 26.00 engine."
   },
   "category": "fileops",
   "icon": {
@@ -33,6 +33,31 @@
     "dmg"
   ],
   "versions": [
+    {
+      "version": "1.1.11",
+      "released": "2026-12-17",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "5e3148d1ca5a0eb4f217400dc7a02e3c14d6a6cd25fa5935de0af936380d30eb",
+      "resources": [
+        "settings.own"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.11/pulse.7zip-1.1.11.pulse-ext",
+        "size": 2841466,
+        "sha256": "892a92f14850549110604cf6b0eddac7aadff0847b5a61fd76e27397e77821e2"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.11/pulse.7zip-1.1.11.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "003daa81c576b9ca152f1d087a0a332f617939e4ea34ab4896cae278f2e62230"
+      },
+      "notes": {
+        "zh": "在支持压缩包窗格的 Pulse 中，右键选择「打开浏览」，即可在当前标签页查看大小、压缩率、校验值和注释，按类型分析空间占用、定位大文件、测试完整性或单独解压。文字、背景和选中效果跟随主列表。Pulse 1.0.64 及更早版本保留普通浏览，不支持内嵌信息区。此版本移除了独立的「压缩包信息」菜单和弹窗。更新后请重启 Pulse。",
+        "en": "In Pulse builds with archive pane support, choose Open archive to inspect entries, compression, checksums, comments and disk usage in the current tab. Locate large files, test integrity and extract individual items. Text and selection follow the file list. Pulse 1.0.64 and earlier retain standard browsing without the inline view. This release removes the separate Archive info command and window. Restart Pulse after updating.",
+        "tw": "在支援壓縮檔窗格的 Pulse 中，按右鍵選擇「開啟瀏覽」，即可在目前分頁檢視大小、壓縮率、校驗值和註解，依類型分析空間使用量、定位大型檔案、測試完整性或單獨解壓縮。文字、背景與選取效果跟隨主清單。Pulse 1.0.64 及更早版本保留一般瀏覽，不支援內嵌資訊區。此版本移除了獨立的「壓縮檔資訊」選單及彈出視窗。更新後請重新啟動 Pulse。"
+      }
+    },
     {
       "version": "1.1.10",
       "released": "2026-12-17",
