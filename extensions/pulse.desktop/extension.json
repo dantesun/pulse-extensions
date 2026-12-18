@@ -13,9 +13,9 @@
     "tw": "桌面群組、專案堆疊、多螢幕版面及程式塢。"
   },
   "description": {
-    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.34 需要 Pulse 1.0.62 或更高版本。",
-    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.34 requires Pulse 1.0.62 or later.",
-    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.34 需要 Pulse 1.0.62 或更新版本。"
+    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.35 需要 Pulse 1.0.62 或更高版本。",
+    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.35 requires Pulse 1.0.62 or later.",
+    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.35 需要 Pulse 1.0.62 或更新版本。"
   },
   "category": "tools",
   "icon": {
@@ -23,8 +23,39 @@
     "color": "#2563EB"
   },
   "license": "MIT",
-  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.34",
+  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.35",
   "versions": [
+    {
+      "version": "1.0.35",
+      "released": "2026-12-18",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "581827e0b63b0f64f7581e4a647a30cad40b7fad799c897228b2a8d7e5a226e3",
+      "resources": [
+        "settings.own",
+        "files.readDirectory",
+        "files.watchDirectory",
+        "files.open",
+        "operations.own",
+        "files.transferToDirectory",
+        "files.transferFromDirectory"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.35/pulse.desktop-1.0.35.pulse-ext",
+        "size": 4973378,
+        "sha256": "c8a2cfc9d71920c641f083b648e22e36e4dfb2cda5836d91e2becb8d54638584"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.35/pulse.desktop-1.0.35.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "cfca56c472317169ec3a884aedf66d5f333c286ba99b39e8e5c67d02f7d8d951"
+      },
+      "notes": {
+        "zh": "修复分组和磁贴偶尔遮挡应用窗口、隐藏任务栏后托盘图标消失的问题。托盘和程序坞固定图标支持应用原生右键菜单，菜单在点击处附近显示，操作时保留托盘和滚动位置。图标较多时可用滚轮查看。按住 Shift 右键点击固定图标仍可取消固定。更新后请重启 Pulse。",
+        "en": "Fixed desktop groups and tiles sometimes covering application windows, and missing tray icons when the taskbar is hidden. Right-click a tray icon or a pinned Dock icon to open its application menu near the pointer. The tray stays open and keeps its scroll position. Use the wheel to see more icons, or Shift+right-click a pinned icon to unpin it. Restart Pulse after updating.",
+        "tw": "修正群組和磁貼偶爾遮住應用程式視窗、隱藏工作列後系統匣圖示消失的問題。系統匣和程式塢固定圖示支援應用程式原生右鍵選單，選單會在點按位置附近顯示，操作時保留系統匣和捲動位置。圖示較多時可用滾輪查看。按住 Shift 右鍵點按固定圖示仍可取消固定。更新後請重新啟動 Pulse。"
+      }
+    },
     {
       "version": "1.0.34",
       "released": "2026-12-18",
@@ -612,37 +643,6 @@
         "zh": "小组件全面打磨：天气、日历、系统、时钟、磁盘点击打开详情卡片（逐小时曲线与未来 6 天、农历与节日月历、实时仪表、世界时钟、分区用量）；小组件开放更多尺寸（2×1、4×1 速览条，4×4 待办等）；照片支持自选文件夹、轮播间隔与随机顺序；叠放可点圆点和箭头切换，拖到组件上即可叠放；卡片按压回弹、应用图标单独按压反馈，启动应用不再卡住桌面；全新绘制的小组件图标；所有弹窗按钮统一为 Pulse 原生样式；便笺六种颜色；修复菜单与小组件库圆角、滚轮在磁贴上失效等问题。",
         "en": "Widget polish: weather, calendar, system, clock and drive open detail cards (hourly curve, 6-day outlook, lunar month view, live meters, world clock, drive usage); more widget sizes including 2x1/4x1 glance strips; photos take your own folder, interval and shuffle; stacks switch by dots and arrows, and dropping a widget on another stacks it; press feedback on cards and app icons, and app launches no longer stall the desktop; new widget icons; Pulse-style buttons in every popup; six note colours; corner and mouse-wheel fixes.",
         "tw": "小工具全面打磨：天氣、行事曆、系統、時鐘、磁碟點擊開啟詳情卡片（逐小時曲線與未來 6 天、農曆與節日月曆、即時儀表、世界時鐘、分割區用量）；小工具開放更多尺寸（2×1、4×1 速覽條，4×4 待辦等）；照片支援自選資料夾、輪播間隔與隨機順序；疊放可點圓點和箭頭切換，拖到小工具上即可疊放；卡片按壓回彈、應用程式圖示單獨按壓回饋，啟動應用程式不再卡住桌面；全新繪製的小工具圖示；所有彈出視窗按鈕統一為 Pulse 原生樣式；便箋六種顏色；修正選單與小工具庫圓角、滾輪在磁貼上失效等問題。"
-      }
-    },
-    {
-      "version": "1.0.15",
-      "released": "2026-11-15",
-      "minPulse": "1.0.60",
-      "sdkPreview": 3,
-      "manifestSha256": "5baf565e20bff9007f3ebf8dfeb728d520fb163088936ea570cb60faf5bf276f",
-      "resources": [
-        "settings.own",
-        "files.readDirectory",
-        "files.watchDirectory",
-        "files.open",
-        "operations.own",
-        "files.transferToDirectory",
-        "files.transferFromDirectory"
-      ],
-      "package": {
-        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.15/pulse.desktop-1.0.15.pulse-ext",
-        "size": 2106391,
-        "sha256": "7968999647e44acc84429f9f8a80c3fc1f3c802ca49aad63e89740eaa3183a62"
-      },
-      "signature": {
-        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.15/pulse.desktop-1.0.15.pulse-ext.sig.json",
-        "size": 930,
-        "sha256": "6cb746cfc7ad72be621a89f0deeb1fe9dba2ab6a0e7efd08a8918925ab66b7d1"
-      },
-      "notes": {
-        "zh": "新增文件夹直连映射分组与分组卡片多页翻页（底部圆点与滚轮切换、末页定高）；完善天气/便笺/时钟/照片/应用/暂存区/回收站/磁盘/待办/日历桌面小组件及差异化右键菜单；接入 Pulse 原生 EditHost + LumaText 输入与 Fluent 编辑菜单（修复光标闪烁与中文输入法定位）；优化 Mica/亚克力圆角与雪花噪点质感、主界面标签联动及内存占用。",
-        "en": "Added folder-mapped group cards and multi-page group pagination (footer dots and wheel switching with constant card height); completed desktop widgets (weather, notes, clock, photos, apps, stash, recycle bin, drive, todo, calendar) with tailored context menus; wired Pulse native EditHost + LumaText input and Fluent edit menus for blinking caret and CJK IME positioning; refined Mica/Acrylic corners, noise grain, tab sync, and memory usage.",
-        "tw": "新增資料夾直連映射分組與分組卡片多頁翻頁（底部圓點與滾輪切換、末頁定高）；完善天氣/便箋/時鐘/照片/應用/暫存區/資源回收筒/磁碟/待辦/行事曆桌面小工具及差異化右鍵選單；接入 Pulse 原生 EditHost + LumaText 輸入與 Fluent 編輯選單（修正游標閃爍與中文輸入法定位）；最佳化 Mica/壓克力圓角與雪花噪點質感、主介面分頁聯動及記憶體佔用。"
       }
     }
   ]
