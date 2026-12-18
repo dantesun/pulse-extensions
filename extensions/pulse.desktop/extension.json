@@ -13,9 +13,9 @@
     "tw": "桌面群組、專案堆疊、多螢幕版面及程式塢。"
   },
   "description": {
-    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.33 需要 Pulse 1.0.62 或更高版本。",
-    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.33 requires Pulse 1.0.62 or later.",
-    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.33 需要 Pulse 1.0.62 或更新版本。"
+    "zh": "用分组、文件磁贴和 AI 收纳整理桌面，按 Ctrl+Alt+空格速取文件。可以只整理桌面，也可以启用程序坞或流转栏，按标题查找窗口。公开测试版，建议先在非关键桌面测试。1.0.34 需要 Pulse 1.0.62 或更高版本。",
+    "en": "Organize your desktop with groups, file tiles and AI. Press Ctrl+Alt+Space to find files quickly. Keep the Windows taskbar or enable the Dock or Flow Bar and search windows by title. Public test. Try on a non-critical desktop first. Version 1.0.34 requires Pulse 1.0.62 or later.",
+    "tw": "使用群組、檔案磚和 AI 收納整理桌面，按 Ctrl+Alt+空白鍵快速尋找檔案。可只整理桌面，也可啟用程式塢或流轉欄，依標題搜尋視窗。公開測試版，建議先在非關鍵桌面測試。1.0.34 需要 Pulse 1.0.62 或更新版本。"
   },
   "category": "tools",
   "icon": {
@@ -23,8 +23,39 @@
     "color": "#2563EB"
   },
   "license": "MIT",
-  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.33",
+  "source": "https://github.com/jimmgreen/pulse-extensions/releases/tag/pulse.desktop-1.0.34",
   "versions": [
+    {
+      "version": "1.0.34",
+      "released": "2026-12-18",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "667a0729f72df3299d1073865bfb60f11c683e8b38ccc984aac940f12213b024",
+      "resources": [
+        "settings.own",
+        "files.readDirectory",
+        "files.watchDirectory",
+        "files.open",
+        "operations.own",
+        "files.transferToDirectory",
+        "files.transferFromDirectory"
+      ],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.34/pulse.desktop-1.0.34.pulse-ext",
+        "size": 4952242,
+        "sha256": "9caf3461acb5364568492530a9d6c3dd879a9164bd07f6f749689767f938a4ec"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.34/pulse.desktop-1.0.34.pulse-ext.sig.json",
+        "size": 930,
+        "sha256": "3703556e59863ee7bc348abafc5108510b2daf6df30a993431b2a525beb082f8"
+      },
+      "notes": {
+        "zh": "修复从程序坞点击托盘图标时可能唤起空白窗口、显示已退出应用的问题。改进同一应用多个窗口的图标识别和刷新。整理规则可单独匹配文件夹，也可同时指定文件后缀。修复切换程序坞方向后系统图标排序错位，以及副屏磁贴重排后跳回主屏的问题。更新后请重启 Pulse。",
+        "en": "Fixed tray clicks opening blank windows and stale tray entries. The Dock now refreshes icons for individual app windows. Rules can match folders alone or alongside file extensions. Fixed system icon ordering after changing Dock orientation and tiles jumping back to the primary display. Restart Pulse after updating.",
+        "tw": "修正從程式塢點按系統匣圖示時可能開啟空白視窗、顯示已結束應用程式的問題。改善同一應用程式多個視窗的圖示辨識與更新。整理規則可只比對資料夾，也可同時指定副檔名。修正切換程式塢方向後系統圖示排序錯位，以及副螢幕磚重新排列後跳回主螢幕的問題。更新後請重新啟動 Pulse。"
+      }
+    },
     {
       "version": "1.0.33",
       "released": "2026-12-17",
@@ -612,36 +643,6 @@
         "zh": "新增文件夹直连映射分组与分组卡片多页翻页（底部圆点与滚轮切换、末页定高）；完善天气/便笺/时钟/照片/应用/暂存区/回收站/磁盘/待办/日历桌面小组件及差异化右键菜单；接入 Pulse 原生 EditHost + LumaText 输入与 Fluent 编辑菜单（修复光标闪烁与中文输入法定位）；优化 Mica/亚克力圆角与雪花噪点质感、主界面标签联动及内存占用。",
         "en": "Added folder-mapped group cards and multi-page group pagination (footer dots and wheel switching with constant card height); completed desktop widgets (weather, notes, clock, photos, apps, stash, recycle bin, drive, todo, calendar) with tailored context menus; wired Pulse native EditHost + LumaText input and Fluent edit menus for blinking caret and CJK IME positioning; refined Mica/Acrylic corners, noise grain, tab sync, and memory usage.",
         "tw": "新增資料夾直連映射分組與分組卡片多頁翻頁（底部圓點與滾輪切換、末頁定高）；完善天氣/便箋/時鐘/照片/應用/暫存區/資源回收筒/磁碟/待辦/行事曆桌面小工具及差異化右鍵選單；接入 Pulse 原生 EditHost + LumaText 輸入與 Fluent 編輯選單（修正游標閃爍與中文輸入法定位）；最佳化 Mica/壓克力圓角與雪花噪點質感、主介面分頁聯動及記憶體佔用。"
-      }
-    },
-    {
-      "version": "1.0.0",
-      "released": "2026-11-14",
-      "minPulse": "1.0.60",
-      "sdkPreview": 3,
-      "manifestSha256": "84dea1444525e0bf15c333fc401b498084a6e15a35dc7cc4841fa84926f20e48",
-      "resources": [
-        "settings.own",
-        "files.readDirectory",
-        "files.watchDirectory",
-        "files.open",
-        "operations.own",
-        "files.transferToDirectory",
-        "files.transferFromDirectory"
-      ],
-      "package": {
-        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.0/pulse.desktop-1.0.0.pulse-ext",
-        "size": 790654,
-        "sha256": "f148df17a9cc51092bc79aef9382191eb5b0d5d38f7df575da3d832b55ea8892"
-      },
-      "signature": {
-        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.desktop-1.0.0/pulse.desktop-1.0.0.pulse-ext.sig.json",
-        "size": 930,
-        "sha256": "66be46191c636eff09f9b537f42c4d8601b5c53f7c8730d613390be9ee3f5d5d"
-      },
-      "notes": {
-        "zh": "首个公开测试版：桌面分组、文件磁贴、AI收纳及桌面外观设置。",
-        "en": "First public test: desktop groups, file tiles, AI organization and desktop appearance settings."
       }
     }
   ]
