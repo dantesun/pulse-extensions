@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.images",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "现代图像格式",
+    "en": "Modern Image Formats",
+    "tw": "現代圖像格式"
+  },
+  "summary": {
+    "en": "Preview HEIC, AVIF, JPEG XL and HDR images.",
+    "tw": "預覽 HEIC、AVIF、JPEG XL 和 HDR 圖片。",
+    "zh": "预览 HEIC、AVIF、JPEG XL 和 HDR 图片。"
+  },
+  "description": {
+    "en": "Preview iPhone photos (HEIC), AVIF, JPEG XL and HDR / EXR pictures without the Microsoft Store extensions, thumbnails included.",
+    "zh": "不依赖微软商店扩展，直接预览 iPhone 照片（HEIC）、AVIF、JPEG XL 和 HDR / EXR 图像，文件夹里也能看到缩略图。"
+  },
+  "category": "preview",
+  "icon": {
+    "glyph": "image",
+    "color": "#7A64C4"
+  },
+  "license": "Apache-2.0 and LGPL-3.0 with third-party notices",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "HEIC",
+    "AVIF",
+    "JPEG XL",
+    "EXR",
+    "HDR"
+  ],
+  "versions": [
+    {
+      "version": "1.0.3",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "e52610f6aba8030130a374ed054b265be851c20e2bb0e988846decdd80429c7c",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.images-1.0.3/pulse.images-1.0.3.pulse-ext",
+        "size": 7132695,
+        "sha256": "e4bc1904c10be73db0de25f2a6895e4be305c6b6085e80d730e9b3fb513c4541"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.images-1.0.3/pulse.images-1.0.3.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "fe8d49d92aaaf4a571100ddac1497cfd18132e92b1b25cea7e8ad4e8409a6998"
+      },
+      "notes": {
+        "zh": "预览 HEIC、AVIF、JPEG XL 和 HDR 图片。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "預覽 HEIC、AVIF、JPEG XL 和 HDR 圖片。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "Preview HEIC, AVIF, JPEG XL and HDR images. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}

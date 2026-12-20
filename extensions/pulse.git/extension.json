@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.git",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "Git",
+    "en": "Git",
+    "tw": "Git"
+  },
+  "summary": {
+    "en": "Review changes, commit and sync repositories in Pulse.",
+    "tw": "查看變更、提交與同步儲存庫。",
+    "zh": "查看更改、提交和同步仓库。"
+  },
+  "description": {
+    "en": "This plugin runs inside Pulse and requires Git for Windows.",
+    "tw": "Git 外掛會在 Pulse 內執行，需要 Git for Windows。",
+    "zh": "Git 插件会在 Pulse 内运行，需要 Git for Windows。"
+  },
+  "category": "tools",
+  "icon": {
+    "glyph": "git",
+    "color": "#CA563B"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "Git",
+    "版本控制"
+  ],
+  "versions": [
+    {
+      "version": "1.0.64",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "0e50f3dda14465e3f2beddf0ba6039917e580ef404cd92ef9ea6a205bb947f95",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.git-1.0.64/pulse.git-1.0.64.pulse-ext",
+        "size": 1408838,
+        "sha256": "fee09c4af0137d0294f50a0de688d835a23732e010703693be25fd60052d3ae8"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.git-1.0.64/pulse.git-1.0.64.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "3fcb334da53b00e77753fb4f49d94d0749bcef23d773eecf170c1494fcb134e2"
+      },
+      "notes": {
+        "zh": "查看更改、提交和同步仓库。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "查看變更、提交與同步儲存庫。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "Review changes, commit and sync repositories in Pulse. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}

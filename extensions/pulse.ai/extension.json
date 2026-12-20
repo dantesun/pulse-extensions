@@ -1,0 +1,56 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.ai",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "AI 与 MCP",
+    "en": "AI and MCP",
+    "tw": "AI 與 MCP"
+  },
+  "summary": {
+    "en": "Connect MCP clients and approve file changes in Pulse.",
+    "tw": "連接 MCP 應用程式，修改檔案前先確認。",
+    "zh": "连接 MCP 应用，修改文件前先确认。"
+  },
+  "description": {
+    "zh": "允许支持 MCP 的 AI 应用在 Pulse 中查找和查看文件。你可以管理连接和访问权限，修改文件前需要在 Pulse 中确认。",
+    "tw": "允許支援 MCP 的 AI 應用程式在 Pulse 中尋找及檢視檔案。你可以管理連線和存取權限，修改檔案前需要在 Pulse 中確認。",
+    "en": "Let MCP clients find and inspect files. Manage connections and permissions in Pulse, and review proposed file changes before applying them."
+  },
+  "category": "tools",
+  "icon": {
+    "glyph": "puzzle",
+    "color": "#8D63C2"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "AI",
+    "MCP"
+  ],
+  "versions": [
+    {
+      "version": "1.0.64",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "47d3d15ff856adbc09397e98ce4c355de8c3229e8819938e2035cf8487017757",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.ai-1.0.64/pulse.ai-1.0.64.pulse-ext",
+        "size": 507512,
+        "sha256": "c99073c10c09fb815702e44d44a9be0ec8471188fc18564e0c7ab13cae96e97f"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.ai-1.0.64/pulse.ai-1.0.64.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "088678e79108030baeba68e065578a3ca96439197281fdcea6ad8b412e16eec1"
+      },
+      "notes": {
+        "zh": "连接 MCP 应用，修改文件前先确认。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "連接 MCP 應用程式，修改檔案前先確認。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "Connect MCP clients and approve file changes in Pulse. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}
