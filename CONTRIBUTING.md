@@ -1,23 +1,56 @@
 # 发布扩展 · Publishing an extension
 
-## 1. 构建 · Build
+<a id="sdk-quickstart"></a>
 
-用 Pulse 原生 SDK（`sdk/native`，当前为 preview 3）构建 x64 DLL，参考 [`sdk/native/samples/archive`](https://github.com/jimmgreen/pulse/tree/main/sdk/native/samples/archive)。然后在 DLL 旁生成清单并打包：
+## 1. 创建第一个工作台插件 · Build a workbench plugin
+
+[下载 SDK 1.0.0](https://github.com/jimmgreen/pulse-extensions/releases/download/native-sdk-v1.0.0/Pulse-NativeSDK-1.0.0-windows-x64.zip) · [SHA-256](https://github.com/jimmgreen/pulse-extensions/releases/download/native-sdk-v1.0.0/Pulse-NativeSDK-1.0.0-windows-x64.zip.sha256) · [兼容性清单](https://github.com/jimmgreen/pulse-extensions/releases/download/native-sdk-v1.0.0/native-sdk-compatibility.json)
+
+SDK 1.0.0 使用正式标记 `PULSE_SDK_PREVIEW = 0`。解压后即可编译、打包和运行离线测试。加载插件需要支持这一标记的 Pulse 1.0.65 或更高版本。
+
+### 验证下载
+
+将 ZIP 和同名 `.sha256` 文件放在同一目录，在 PowerShell 中执行以下命令。校验成功后进入新解压的目录。
 
 ```powershell
-python tools/extensions/pulse_ext.py --pulse build/pulse.exe --json native-manifest manifest.json --library build/plugin.dll --output out/manifest.json
-python tools/extensions/pulse_ext.py --pulse build/pulse.exe --json pack out/manifest.json --output out/my.ext-1.0.0.pulse-ext
+$zip = "Pulse-NativeSDK-1.0.0-windows-x64.zip"
+$expected = (Get-Content -LiteralPath "$zip.sha256" -Raw).Split(' ')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw "SDK SHA-256 mismatch" }
+Expand-Archive -LiteralPath $zip -DestinationPath PulseSDK-1.0.0
+Set-Location PulseSDK-1.0.0
 ```
 
-（这两条命令在 Pulse 主仓库里运行。）
+### 编译、测试和打包
+
+在 Windows x64 上使用 Visual Studio 2022 或更新版本的 x64 开发者 PowerShell，准备好 C++20、CMake 3.25+、Ninja 和 Python 3。以下命令在 **SDK 解压目录** 运行。无需克隆主程序仓库。
+
+```powershell
+python tools/extensions/pulse_ext.py --json capabilities --interface pulse.palette
+cmake -S sdk/native/samples/workbench-customizer -B build-workbench -G Ninja -DCMAKE_BUILD_TYPE=Release "-DPULSE_SDK_INCLUDE=$PWD/sdk/native/include"
+cmake --build build-workbench
+python tools/extensions/pulse_ext.py --json test sdk/native/samples/workbench-customizer --library build-workbench/pulse_workbench_customizer.dll --harness bin/pulse_plugin_harness.exe --smoke-commands --strict-resources
+python tools/extensions/pulse_ext.py --offline --json native-manifest sdk/native/samples/workbench-customizer/manifest.json --library build-workbench/pulse_workbench_customizer.dll --output build-workbench/manifest.json
+python tools/extensions/pulse_ext.py --offline --json pack build-workbench/manifest.json --output workbench-customizer.pulse-ext
+python tools/extensions/pulse_ext.py --offline --json verify workbench-customizer.pulse-ext
+```
+
+成功时，测试报告中的 `commandsExecuted` 为 `4`，`unloadClean` 为 `true`。最后一条命令验证生成的 `workbench-customizer.pulse-ext`。测试程序会在当前用户权限下加载 DLL，请只运行可信代码。
+
+在兼容的宿主中，按 Ctrl+Alt+F8 浏览内置操作，按 Ctrl+Alt+F9 筛选目录内容。快捷键以用户绑定为准。示例还演示了如何在状态栏显示选中数量、在双窗格间切换以及保存插件偏好。详见 ZIP 内的 `docs/extensions-native-platform.md`。
+
+### 向商店提交插件
+
+为自己的插件设置独立的 ID、名称和资源声明，再生成清单并签名。后面的步骤在 **pulse-extensions 仓库** 中执行，请将清单和插件包路径替换成你的构建产物路径。
+
+SDK 下载和客户端插件上架是两个独立步骤。当前签名目录尚未接收正式标记 `0`。请先完成离线测试和宿主验证，等目录支持后再提交正式版插件。不要为通过校验而更改 DLL 的实际构建标记。
 
 ## 2. 签名 · Sign
 
 第一次发布先生成发布者密钥。**私钥永远不要提交到任何仓库。**
 
 ```powershell
-python tools/pulse_sign.py keygen --out-dir %LOCALAPPDATA%\PulseSigning\my-name
-python tools/pulse_sign.py sign-manifest out/manifest.json --private-key %LOCALAPPDATA%\PulseSigning\my-name\publisher.private.blob --output out/my.ext-1.0.0.sig.json
+python tools/pulse_sign.py keygen --out-dir "$env:LOCALAPPDATA\PulseSigning\my-name"
+python tools/pulse_sign.py sign-manifest out/manifest.json --private-key "$env:LOCALAPPDATA\PulseSigning\my-name\publisher.private.blob" --output out/my.ext-1.0.0.sig.json
 ```
 
 签名针对清单的原始字节；重新生成清单后必须重新签名。
@@ -34,6 +67,8 @@ python tools/pulse_sign.py sign-manifest out/manifest.json --private-key %LOCALA
 
 `pulse.*` 命名空间保留给官方扩展。`id` 必须与清单中的 `id` 一致，文件夹名同 `id`。
 
+以下示意 SDK 1.0.0 插件的元数据。目录开放正式标记后，请替换示例中的地址、日期、大小和哈希。
+
 ```json
 {
   "formatVersion": 1,
@@ -49,8 +84,8 @@ python tools/pulse_sign.py sign-manifest out/manifest.json --private-key %LOCALA
   "versions": [{
     "version": "1.0.0",
     "released": "2026-11-09",
-    "minPulse": "1.0.60",
-    "sdkPreview": 3,
+    "minPulse": "1.0.65",
+    "sdkPreview": 0,
     "manifestSha256": "<清单 SHA-256>",
     "resources": ["settings.own"],
     "package": { "url": "https://github.com/you/rename-rules/releases/download/v1.0.0/example.rename-rules-1.0.0.pulse-ext", "size": 123456, "sha256": "<...>" },
