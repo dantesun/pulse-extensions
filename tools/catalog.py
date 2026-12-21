@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pulse_sign  # noqa: E402
 import visual_package  # noqa: E402
+import catalog_icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_ASSET_URL = 4096
@@ -283,6 +284,8 @@ def check_download(extension, release, publishers):
     except ValueError as error:
         fail(where, 'manifest signature does not verify: %s' % error)
 
+    return manifest_bytes
+
 
 def valid_timestamp(value, where):
     if not isinstance(value, str) or len(value) != 20 or value[10] != 'T' or not value.endswith('Z'):
@@ -398,9 +401,16 @@ def main(argv=None):
             (args.output / 'index.json').write_bytes(index)
             print('wrote %s' % (args.output / 'index.json'))
             return 0
+        manifests = {}
         for extension in extensions:
-            for release in extension['versions']:
-                check_download(extension, release, publishers)
+            for position, release in enumerate(extension['versions']):
+                raw = check_download(extension, release, publishers)
+                if position == 0:
+                    manifests[extension['id']] = raw
+        try:
+            artwork = catalog_icons.build(index, manifests)
+        except ValueError as error:
+            fail('icons.json', str(error))
         signature = pulse_sign.sign(pulse_sign.CATALOG_PREFIX, index, args.private_key.read_bytes())
         if signature['publisher'] not in publishers:
             fail('publish', 'catalog signer %s is not a declared publisher' % signature['publisher'])
@@ -414,6 +424,7 @@ def main(argv=None):
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / 'index.json').write_bytes(index)
         (args.output / 'index.sig.json').write_bytes(dump(signature))
+        (args.output / 'icons.json').write_bytes(artwork)
         print('wrote signed catalog: %d extensions -> %s' % (len(extensions), args.output))
         return 0
     except CatalogError as error:

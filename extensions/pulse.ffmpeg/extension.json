@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.ffmpeg",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "FFmpeg 媒体解码",
+    "en": "FFmpeg Media Decoder",
+    "tw": "FFmpeg 媒體解碼"
+  },
+  "summary": {
+    "en": "Decode more video formats and show thumbnails, duration and metadata.",
+    "tw": "補充視訊解碼、縮圖與長度資訊。",
+    "zh": "补充视频解码、缩略图和时长信息。"
+  },
+  "description": {
+    "en": "Thumbnails, playing time and media details for videos Windows has no decoder for: HEVC, AV1, VP9, ProRes, FLV, RMVB, MPEG-TS and more.",
+    "zh": "系统缺少解码器的视频也能生成缩略图、显示时长和媒体信息：HEVC、AV1、VP9、ProRes、FLV、RMVB、MPEG-TS 等。"
+  },
+  "category": "preview",
+  "icon": {
+    "glyph": "film",
+    "color": "#3A7E9B"
+  },
+  "license": "Apache-2.0 and LGPL-2.1-or-later with third-party notices",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "FFmpeg",
+    "视频",
+    "HEVC",
+    "AV1",
+    "Video"
+  ],
+  "versions": [
+    {
+      "version": "1.0.5",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "856c46a9c6ed6418582b99194f5fb725407991d85bdae888c378f2ffdf28389c",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.ffmpeg-1.0.5/pulse.ffmpeg-1.0.5.pulse-ext",
+        "size": 48873185,
+        "sha256": "62b3cc4f58422d37d49e12d70c10cc5dbdacfac278ff9f3a1e805ef610657e05"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.ffmpeg-1.0.5/pulse.ffmpeg-1.0.5.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "e247a2e19a7d810c5873cc9fbc1e5e91a6554c5fabbc5bb853b1c5b6a29e8406"
+      },
+      "notes": {
+        "zh": "补充视频解码、缩略图和时长信息。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "補充視訊解碼、縮圖與長度資訊。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "Decode more video formats and show thumbnails, duration and metadata. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}

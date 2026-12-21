@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.content",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "内容搜索",
+    "en": "Content Search",
+    "tw": "內容搜尋"
+  },
+  "summary": {
+    "en": "Find text in documents and images or search by meaning.",
+    "tw": "支援全文、圖片文字與語意搜尋。",
+    "zh": "支持全文、图片文字与语义搜索。"
+  },
+  "description": {
+    "zh": "搜索文档正文，识别图片和扫描 PDF 中的文字。输入「语义:出差报销」可以按含义查找中文段落。在「搜索与索引」中选择索引范围。",
+    "tw": "搜尋文件內文，辨識圖片和掃描 PDF 中的文字。輸入「語義:差旅報銷」可以依含義尋找中文段落。在「搜尋與索引」中選擇索引範圍。",
+    "en": "Search document text and use OCR for images and scanned PDFs. Find Chinese passages by meaning with semantic search. Choose the folders to index in Search and Indexing."
+  },
+  "category": "search",
+  "icon": {
+    "glyph": "find",
+    "color": "#4E6FA8"
+  },
+  "license": "Apache-2.0 with third-party notices",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "全文",
+    "OCR",
+    "语义搜索",
+    "PDF",
+    "Search"
+  ],
+  "versions": [
+    {
+      "version": "1.0.64",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "203a09536fbc99b16e2f67be65404ea55f3cb4aa43e6c8731a60031647d57476",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.content-1.0.64/pulse.content-1.0.64.pulse-ext",
+        "size": 73103803,
+        "sha256": "0baad157f001e75c7780a749f382530be0ef641fce929cc0bb798115f13fe44d"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.content-1.0.64/pulse.content-1.0.64.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "43ff6541ac365563ff9d420d3d59eb7f22e56178c50172586086ade79453e9aa"
+      },
+      "notes": {
+        "zh": "支持全文、图片文字与语义搜索。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "支援全文、圖片文字與語意搜尋。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "Find text in documents and images or search by meaning. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}

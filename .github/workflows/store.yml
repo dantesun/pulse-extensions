@@ -87,6 +87,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'R2 index.json upload failed' }
           npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/index.sig.json" --file dist/store/index.sig.json --content-type application/json --remote
           if ($LASTEXITCODE -ne 0) { throw 'R2 index.sig.json upload failed' }
+          if (Test-Path 'dist/store/icons.json') {
+            npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/icons.json" --file dist/store/icons.json --content-type application/json --remote
+            if ($LASTEXITCODE -ne 0) { throw 'R2 icons.json upload failed' }
+          }
       - name: Upload versioned package artifacts to Cloudflare R2
         shell: pwsh
         run: |

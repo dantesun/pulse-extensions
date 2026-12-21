@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.raw",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "RAW 相机照片",
+    "en": "RAW Camera Photos",
+    "tw": "RAW 相機照片"
+  },
+  "summary": {
+    "en": "View thumbnails and full previews of camera RAW files.",
+    "tw": "查看相機原始檔的縮圖與大圖。",
+    "zh": "查看相机原片的缩略图和大图。"
+  },
+  "description": {
+    "en": "Use LibRaw for previews and thumbnails of camera originals such as CR2, CR3, NEF, ARW, DNG and RAF.",
+    "zh": "通过 LibRaw 为 CR2、CR3、NEF、ARW、DNG、RAF 等相机原片提供预览和缩略图。"
+  },
+  "category": "preview",
+  "icon": {
+    "glyph": "image",
+    "color": "#B2733A"
+  },
+  "license": "Apache-2.0 and LibRaw LGPL/CDDL with third-party notices",
+  "homepage": "https://github.com/jimmgreen/pulse-extensions",
+  "tags": [
+    "RAW",
+    "DNG",
+    "CR3",
+    "NEF",
+    "ARW"
+  ],
+  "versions": [
+    {
+      "version": "1.0.2",
+      "released": "2026-12-20",
+      "minPulse": "1.0.65",
+      "sdkPreview": 3,
+      "manifestSha256": "de0d4fd2affc413c549fbf53296aa521a073ede4131182c2357f890ffa4c2b7a",
+      "resources": [],
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.raw-1.0.2/pulse.raw-1.0.2.pulse-ext",
+        "size": 2527200,
+        "sha256": "8f3b81f21629248586c7adc3d82351de5b7a09760b5af75621109a7af1be546c"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.raw-1.0.2/pulse.raw-1.0.2.pulse-ext.sig.json",
+        "size": 912,
+        "sha256": "126b6cde89b21ec00d19f407a5a2729ee6bf1a9e1b5597eba3dcbf30118b05fc"
+      },
+      "notes": {
+        "zh": "查看相机原片的缩略图和大图。 可在插件中心启用和管理，需要 Pulse 1.0.65 或更高版本。",
+        "tw": "查看相機原始檔的縮圖與大圖。 可在外掛中心啟用和管理，需要 Pulse 1.0.65 或更新版本。",
+        "en": "View thumbnails and full previews of camera RAW files. Manage this plugin in Pulse 1.0.65 or later."
+      }
+    }
+  ]
+}

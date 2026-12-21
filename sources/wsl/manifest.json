@@ -1,0 +1,103 @@
+{
+  "apiVersion": 1,
+  "id": "pulse.wsl",
+  "name": "WSL 文件系统",
+  "activation": "startup",
+  "resources": [
+    "operations.own",
+    "settings.own",
+    "context.read"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "open-vhdx",
+        "title": {
+          "zh": "打开对应的 WSL 发行版",
+          "tw": "開啟對應的 WSL 發行版",
+          "en": "Open its WSL distribution"
+        },
+        "kinds": [
+          "files"
+        ],
+        "minSelection": 1,
+        "maxSelection": 1,
+        "extensions": [
+          ".vhdx"
+        ],
+        "icon": "wsl-shell"
+      }
+    ],
+    "icons": [
+      {
+        "id": "wsl-shell",
+        "viewBox": 24,
+        "layers": [
+          {
+            "path": "M2 8.25 V6.2 C2 4.97 2.97 4 4.2 4 H9 L11.5 6.6 H19.8 C21.03 6.6 22 7.57 22 8.8 V17.8 C22 19.03 21.03 20 19.8 20 H4.2 C2.97 20 2 19.03 2 17.8 Z",
+            "stroke": true,
+            "fill": false,
+            "color": "inherit",
+            "strokeWidth": 1.85
+          },
+          {
+            "path": "M6.75 10 L10.25 13 L6.75 16 M13.25 16 H17.5",
+            "stroke": true,
+            "fill": false,
+            "color": "inherit",
+            "strokeWidth": 2.15
+          }
+        ]
+      },
+      {
+        "id": "wsl-tile",
+        "viewBox": 36,
+        "layers": [
+          {
+            "path": "M1 25 V8.7 C1 6 2.8 4 5.5 4 H12 C13.6 4 14.2 4.4 15.1 5.4 L17.8 8 H29 C31.5 8 33 9.6 33 12 V24 Z",
+            "fill": true,
+            "color": "inherit",
+            "opacity": 0.69
+          },
+          {
+            "path": "M1 16.5 L3.2 13 C4 11.8 5 11 6.6 11 H33 V24 H1 Z",
+            "fill": true,
+            "color": "#185B69",
+            "opacity": 0.38
+          },
+          {
+            "path": "M1 27 L3.2 16.2 C3.7 13.7 5 12.5 7.5 12.5 H31.5 C34.2 12.5 35.9 14.4 35.3 17.1 L33.1 27.9 C32.6 30.6 31.2 32 28.5 32 H5 C2 32 .4 30 1 27 Z",
+            "fill": true,
+            "color": "inherit"
+          },
+          {
+            "path": "M10.75 16.84 L16.25 21.08 C17.05 21.71 17.05 22.88 16.25 23.51 L10.75 27.76 C9.24 28.89 7.52 26.58 9.07 25.4 L13.15 22.3 L9.07 19.19 C7.52 18.01 9.24 15.7 10.75 16.84 Z",
+            "fill": true,
+            "color": "#185B69",
+            "opacity": 0.96
+          },
+          {
+            "path": "M20.25 25 h5.199999999999999 a1.45 1.45 0 0 1 1.45 1.45 v0.0 a1.45 1.45 0 0 1 -1.45 1.45 h-5.199999999999999 a1.45 1.45 0 0 1 -1.45 -1.45 v0.0 a1.45 1.45 0 0 1 1.45 -1.45 Z",
+            "fill": true,
+            "color": "#185B69",
+            "opacity": 0.96
+          }
+        ]
+      }
+    ]
+  },
+  "showcase": {
+    "version": "1.1.0",
+    "icon": "wsl-tile",
+    "iconColor": "#25848E",
+    "category": "files",
+    "license": "MIT",
+    "publisher": "Pulse · lkaiiu",
+    "source": "https://github.com/jimmgreen/pulse-extensions/tree/main/sources/wsl",
+    "summary": {
+      "zh": "从侧栏打开 WSL 发行版，双向复制文件，默认保护已有文件。",
+      "tw": "從側欄開啟 WSL 發行版，雙向複製檔案，預設保護現有檔案。",
+      "en": "Open distributions from the sidebar and copy files both ways. Existing files are protected by default."
+    }
+  }
+}

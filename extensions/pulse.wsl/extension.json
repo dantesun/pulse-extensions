@@ -1,0 +1,62 @@
+{
+  "formatVersion": 1,
+  "id": "pulse.wsl",
+  "publisher": "86f9a10e981d16ac677eb11b9c45e82bf38a7e00c0d3d271e84ef9e0d7a4762b",
+  "name": {
+    "zh": "WSL 文件系统",
+    "tw": "WSL 檔案系統",
+    "en": "WSL filesystem"
+  },
+  "summary": {
+    "zh": "从侧栏打开 WSL 发行版，双向复制文件，默认保护已有文件。",
+    "tw": "從側欄開啟 WSL 發行版，雙向複製檔案，預設保護現有檔案。",
+    "en": "Open distributions from the sidebar and copy files both ways. Existing files are protected by default."
+  },
+  "description": {
+    "zh": "基于 lkaiiu 的开源插件，由 Pulse 维护。每个发行版在侧栏单独显示，支持双向复制和虚拟磁盘识别。删除、覆盖默认关闭，可在插件设置中开启。仅保留最近一批撤销，退出后如有暂存备份请按说明处理。",
+    "tw": "以 lkaiiu 的開源外掛為基礎，由 Pulse 維護。各發行版分別顯示在側欄，支援雙向複製和虛擬磁碟辨識。刪除、覆寫預設關閉，可在外掛設定中開啟。僅保留最近一批復原，退出後如有暫存備份請按說明處理。",
+    "en": "Maintained by Pulse, based on lkaiiu's MIT plugin. Browse each distribution from the sidebar, copy both ways and identify WSL disks. Delete and replace are off by default. Only the last batch can be undone. See documentation for any backups remaining after exit."
+  },
+  "category": "fileops",
+  "icon": {
+    "glyph": "puzzle",
+    "color": "#25848E"
+  },
+  "license": "MIT",
+  "source": "https://github.com/jimmgreen/pulse-extensions/tree/main/sources/wsl",
+  "tags": [
+    "wsl",
+    "linux",
+    "vhdx",
+    "wsl2"
+  ],
+  "versions": [
+    {
+      "version": "1.1.0",
+      "released": "2026-12-21",
+      "minPulse": "1.0.64",
+      "sdkPreview": 3,
+      "resources": [
+        "operations.own",
+        "settings.own",
+        "context.read"
+      ],
+      "manifestSha256": "8a9abea44034c8303747fa3d9a50a49bb1db4d80ca1ea86ad8f796e4058e4dbc",
+      "package": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.wsl-1.1.0/pulse.wsl-1.1.0.pulse-ext",
+        "size": 207310,
+        "sha256": "92ce7c8ddd0e4e422526bae60ac0216583e18938fa6f2f3f46e8c359e62f0223"
+      },
+      "signature": {
+        "url": "https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.wsl-1.1.0/pulse.wsl-1.1.0.sig.json",
+        "size": 936,
+        "sha256": "a06b4f3d4c3ae2ae47723172fdc0a20f0d74ff9ee27a87377cc4e82a4d6e505c"
+      },
+      "notes": {
+        "zh": "新增侧栏直达、默认写入保护、同目录暂存与最近一批撤销。",
+        "tw": "新增側欄入口、預設寫入保護、同目錄暫存與最近一批復原。",
+        "en": "Adds sidebar mounts, write protection, same-folder staging and one-step undo."
+      }
+    }
+  ]
+}
