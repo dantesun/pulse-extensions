@@ -125,6 +125,21 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(catalog.CatalogError):
             catalog.load_publishers()
 
+    def test_sdk_preview_zero_and_bounds(self):
+        public_key = fake_public_key()
+        pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(public_key))
+        ext = extension(pin)
+        ext['versions'][0]['sdkPreview'] = 0
+        self.write_tree(pin, public_key, official=False, ext=ext)
+        extensions = catalog.load_extensions(catalog.load_publishers())
+        self.assertEqual(extensions[0]['versions'][0]['sdkPreview'], 0)
+        for invalid in (100, -1, True):
+            ext['versions'][0]['sdkPreview'] = invalid
+            folder = self.root / 'extensions' / ext['id'] / 'extension.json'
+            folder.write_text(json.dumps(ext), encoding='utf-8')
+            with self.assertRaises(catalog.CatalogError):
+                catalog.load_extensions(catalog.load_publishers())
+
     def test_build_catalog_sequence_and_expires(self):
         public_key = fake_public_key()
         pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(public_key))

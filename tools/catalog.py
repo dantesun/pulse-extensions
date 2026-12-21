@@ -196,8 +196,8 @@ def load_extensions(publishers):
                 fail(where, 'released must be YYYY-MM-DD')
             if not PULSE_VERSION.match(release['minPulse']):
                 fail(where, 'minPulse must look like 1.0.60')
-            if type(release['sdkPreview']) is not int or not 1 <= release['sdkPreview'] <= 99:
-                fail(where, 'sdkPreview must be an integer')
+            if type(release['sdkPreview']) is not int or not 0 <= release['sdkPreview'] <= 99:
+                fail(where, 'sdkPreview must be an integer in [0, 99]')
             if not SHA256.match(release['manifestSha256']):
                 fail(where, 'manifestSha256 must be 64 lowercase hex digits')
             if (not isinstance(release['resources'], list) or
@@ -250,8 +250,6 @@ def check_download(extension, release, publishers):
         manifest = json.loads(manifest_bytes.decode('utf-8'))
         native = manifest.get('native') or {}
         if 'native' not in manifest:
-            if not publishers[extension['publisher']].get('official'):
-                fail(where, 'declarative visual publishing is currently limited to the official publisher')
             try:
                 visual_package.verify(archive, manifest_bytes)
             except (ValueError, KeyError, TypeError, visual_package.ET.ParseError, zipfile.BadZipFile) as error:
