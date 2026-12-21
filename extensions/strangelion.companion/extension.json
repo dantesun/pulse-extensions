@@ -1,0 +1,55 @@
+{
+  "formatVersion": 1,
+  "id": "strangelion.companion",
+  "publisher": "51f5888a877df0ab5c97795017f268b389249d88e77210321e6953c087cf4472",
+  "name": {
+    "zh": "桌宠增强包",
+    "en": "Pulse Companion",
+    "tw": "桌寵增強包"
+  },
+  "summary": {
+    "zh": "原生桌宠运行管理、动画和资源导入。",
+    "en": "Native desktop pet management, animation and resource imports.",
+    "tw": "原生桌寵執行管理、動畫和資源匯入。"
+  },
+  "description": {
+    "zh": "原生桌宠运行管理、动画和资源导入。",
+    "en": "Native desktop pet management, animation and resource imports.",
+    "tw": "原生桌寵執行管理、動畫和資源匯入。"
+  },
+  "category": "tools",
+  "icon": {
+    "glyph": "puzzle",
+    "color": "#A77550"
+  },
+  "license": "AGPL-3.0-only",
+  "source": "https://github.com/strangelion/pulse-extras",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "released": "2026-12-01",
+      "minPulse": "1.0.62",
+      "sdkPreview": 3,
+      "manifestSha256": "1479bfec4ef4cc1eaabf82ff12c83edcefbc3622e0c9f0a673077ef820d794f2",
+      "resources": [
+        "settings.own",
+        "context.read"
+      ],
+      "package": {
+        "url": "https://github.com/strangelion/pulse-extras/releases/download/companion-v1.0.0/strangelion.companion-1.0.0.pulse-ext",
+        "size": 1350562,
+        "sha256": "728d480925a4f878b42d91087998ea6d67fb586a9633b12890f13fc300e7cff9"
+      },
+      "signature": {
+        "url": "https://github.com/strangelion/pulse-extras/releases/download/companion-v1.0.0/strangelion.companion-1.0.0.sig.json",
+        "size": 936,
+        "sha256": "f91a3a3f530b514b52139ff4f2987eecaebc2e7d1d8a4c09623a55f406334b53"
+      },
+      "notes": {
+        "zh": "正式签名发行版本。",
+        "en": "Publisher-signed stable release.",
+        "tw": "正式簽章發行版本。"
+      }
+    }
+  ]
+}
