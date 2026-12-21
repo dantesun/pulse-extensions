@@ -35,8 +35,44 @@ jobs:
           name: unsigned-catalog
           path: dist/unsigned/index.json
 
+  build-sources:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download Pulse Native SDK headers
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $url = 'https://github.com/jimmgreen/pulse-extensions/releases/download/native-sdk-v1.0.0/Pulse-NativeSDK-1.0.0-windows-x64.zip'
+          New-Item -ItemType Directory -Force -Path 'dist/sdk' | Out-Null
+          $archive = 'dist/sdk/Pulse-NativeSDK-1.0.0-windows-x64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
+          $expected = (Invoke-WebRequest -Uri "$url.sha256" -UseBasicParsing).Content.Trim().Split(' ')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Native SDK SHA-256 mismatch ($actual != $expected)" }
+          Expand-Archive -LiteralPath $archive -DestinationPath 'dist/sdk/root' -Force
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build native extension sources
+        run: python tools/build_sources.py build --sdk-include dist/sdk/root/sdk/native/include --output dist/source-builds
+      - name: Generate preview signing key
+        run: python tools/pulse_sign.py keygen --out-dir dist/ci-publisher --bits 2048
+      - name: Package extension sources dry run
+        run: python tools/build_sources.py pack --libraries dist/source-builds/libraries.json --private-key dist/ci-publisher/publisher.private.blob --base-url https://preview.invalid --output dist/preview-packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-builds
+          path: dist/source-builds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-packages
+          path: dist/preview-packages
+
   publish:
-    needs: test
+    needs: [test, build-sources]
     if: (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/store-v'))
     runs-on: windows-latest
     timeout-minutes: 40
@@ -57,6 +93,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-builds
+          path: dist/source-builds
       - name: Check required publish configuration
         shell: pwsh
         run: |
@@ -75,7 +115,7 @@ jobs:
       - name: Build and sign versioned extension packages
         shell: pwsh
         run: |
-          python tools/store_release.py sync --publisher-key tools/publisher.private.blob --base-url "$env:STORE_PUBLIC_BASE_URL" --output dist/packages
+          python tools/store_release.py sync --publisher-key tools/publisher.private.blob --base-url "$env:STORE_PUBLIC_BASE_URL" --output dist/packages --libraries dist/source-builds/libraries.json
           if ($LASTEXITCODE -ne 0) { throw 'Versioned package build failed' }
           python tools/catalog.py validate
           if ($LASTEXITCODE -ne 0) { throw 'Catalog validation failed after package build' }

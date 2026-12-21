@@ -232,6 +232,58 @@ class StoreReleaseTests(unittest.TestCase):
                 root=self.root, publisher_key=Path(info['private']).read_bytes(), base_url=self.base,
                 output_root=self.root / 'dist' / 'wrong')
 
+    def test_sync_sources_uses_library_map_from_build(self):
+        write_json(self.root / 'publishers' / (self.pin + '.json'), {
+            'formatVersion': 1, 'id': self.pin, 'name': 'Store', 'publicKey': fake_public_key(),
+        })
+        manifest = {
+            'apiVersion': 1, 'id': 'example.native', 'name': 'Native',
+            'resources': ['settings.own'], 'contributes': {},
+            'showcase': {'version': '1.0.0'},
+        }
+        write_json(self.root / 'sources' / 'native' / 'manifest.json', manifest)
+        (self.root / 'sources' / 'native' / 'CMakeLists.txt').write_text('project(native)\n', encoding='utf-8')
+        write_json(self.root / 'extensions' / 'example.native' / 'extension.json', {
+            'formatVersion': 1, 'id': 'example.native', 'publisher': self.pin,
+            'name': {'zh': '示例', 'en': 'Example'},
+            'summary': {'zh': '示例', 'en': 'Example'},
+            'description': {'zh': '示例', 'en': 'Example'},
+            'category': 'tools', 'icon': {'glyph': 'puzzle', 'color': '#112233'},
+            'license': 'MIT',
+            'versions': [{
+                'version': '1.0.0', 'released': '2026-12-21', 'minPulse': '1.0.65', 'sdkPreview': 0,
+                'manifestSha256': '0' * 64, 'resources': ['settings.own'], 'notes': {'zh': '初版', 'en': 'First'},
+                'package': {'url': 'https://old.example.com/old.pulse-ext', 'size': 1, 'sha256': '0' * 64},
+                'signature': {'url': 'https://old.example.com/old.pulse-ext.sig.json', 'size': 1, 'sha256': '0' * 64},
+            }],
+        })
+        libraries_path = self.root / 'dist' / 'source-builds' / 'libraries.json'
+        built_dll = self.root / 'dist' / 'source-builds' / 'native' / 'pulse_native.dll'
+        built_dll.parent.mkdir(parents=True, exist_ok=True)
+        built_dll.write_bytes(fake_pe64())
+        write_json(libraries_path, {'example.native': {'library': 'native/pulse_native.dll', 'files': []}})
+        libraries = store_release.load_library_map(libraries_path)
+        self.assertEqual(libraries['example.native']['library'], built_dll.resolve())
+        built = store_release.sync_sources(
+            root=self.root, publisher_key=self.key, base_url=self.base,
+            output_root=self.root / 'dist' / 'packages', identity=(self.pin, None),
+            signer=self.sign, libraries=libraries)
+        self.assertEqual(built[0]['id'], 'example.native')
+        _, members = self.read_package(built[0])
+        self.assertIn('pulse_native.dll', members)
+        updated = json.loads((self.root / 'extensions' / 'example.native' / 'extension.json').read_text(encoding='utf-8'))
+        self.assertEqual(updated['versions'][0]['manifestSha256'], built[0]['entry']['manifestSha256'])
+        self.assertEqual(updated['versions'][0]['resources'], ['settings.own'])
+
+    def test_load_library_map_rejects_missing_and_invalid_entries(self):
+        libraries_path = self.root / 'libraries.json'
+        write_json(libraries_path, {'example.native': {'library': 'missing.dll', 'files': []}})
+        with self.assertRaises(store_release.ReleaseError):
+            store_release.load_library_map(libraries_path)
+        write_json(libraries_path, {'Bad Id': {'library': 'x.dll'}})
+        with self.assertRaises(store_release.ReleaseError):
+            store_release.load_library_map(libraries_path)
+
     def test_sync_sources_updates_matching_publisher_only(self):
         other_pin = 'f' * 64
         write_json(self.root / 'publishers' / (self.pin + '.json'), {

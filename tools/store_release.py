@@ -313,12 +313,6 @@ def build_package(*, source_dir=None, manifest_path=None, archive_path=None, ver
         fail('minPulse must look like 1.0.65')
     if type(sdk_preview) is not int or not 0 <= sdk_preview <= 99:
         fail('sdkPreview must be an integer in [0, 99]')
-    localized_notes = notes or {'zh': '版本 %s' % (version or ''), 'en': 'Release %s' % (version or '')}
-    if not isinstance(localized_notes, dict) or not {'zh', 'en'} <= set(localized_notes) or set(localized_notes) - {'zh', 'en', 'tw'}:
-        fail('notes must contain zh and en, with optional tw')
-    for locale, value in localized_notes.items():
-        if not isinstance(value, str) or not value.strip() or len(value) > 600:
-            fail('notes.%s must be non-empty text of at most 600 characters' % locale)
 
     if archive_path is not None:
         if manifest_path is not None or library_path is not None or extra_files:
@@ -366,6 +360,12 @@ def build_package(*, source_dir=None, manifest_path=None, archive_path=None, ver
             manifest, source_dir, version=version, library_path=library_path, extra_files=extra_files)
     if not valid_semver(version):
         fail('version must be MAJOR.MINOR.PATCH')
+    localized_notes = notes or {'zh': '版本 %s' % version, 'en': 'Release %s' % version}
+    if not isinstance(localized_notes, dict) or not {'zh', 'en'} <= set(localized_notes) or set(localized_notes) - {'zh', 'en', 'tw'}:
+        fail('notes must contain zh and en, with optional tw')
+    for locale, value in localized_notes.items():
+        if not isinstance(value, str) or not value.strip() or len(value) > 600:
+            fail('notes.%s must be non-empty text of at most 600 characters' % locale)
     ext_id = manifest.get('id')
     if not isinstance(ext_id, str) or ID.fullmatch(ext_id) is None:
         fail('manifest id must be a dotted lowercase extension id')
@@ -447,7 +447,39 @@ def _source_manifests(root):
     return found
 
 
-def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signer=None, identity=None):
+def load_library_map(path):
+    """Load libraries.json produced by build_sources.py (paths relative to that file)."""
+    path = Path(path).resolve()
+    data = read_strict_json(path, 262144)
+    if not isinstance(data, dict):
+        fail('%s must map extension IDs to build outputs' % path)
+    result = {}
+    for ext_id, item in data.items():
+        if not isinstance(ext_id, str) or ID.fullmatch(ext_id) is None:
+            fail('%s has an invalid extension id %r' % (path, ext_id))
+        if not isinstance(item, dict) or set(item) - {'library', 'files'} or 'library' not in item:
+            fail('%s entry %s must contain library and optional files' % (path, ext_id))
+        library = item.get('library')
+        if not isinstance(library, str) or not library:
+            fail('%s entry %s library must be a non-empty path' % (path, ext_id))
+        library_path = (path.parent / library).resolve()
+        if not library_path.is_file():
+            fail('%s entry %s library does not exist: %s' % (path, ext_id, library))
+        files = item.get('files', [])
+        if not isinstance(files, list) or any(not isinstance(name, str) or not name for name in files):
+            fail('%s entry %s files must be a list of paths' % (path, ext_id))
+        file_paths = []
+        for name in files:
+            candidate = (path.parent / name).resolve()
+            if not candidate.is_file():
+                fail('%s entry %s file does not exist: %s' % (path, ext_id, name))
+            file_paths.append(candidate)
+        result[ext_id] = {'library': library_path, 'files': tuple(file_paths)}
+    return result
+
+
+def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signer=None, identity=None,
+                 libraries=None):
     root = Path(root)
     base = base_url.rstrip('/') if isinstance(base_url, str) else ''
     if not base or not catalog.valid_https_url(base):
@@ -488,22 +520,27 @@ def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signe
         version = newest.get('version')
         if not valid_semver(version):
             fail('%s newest release version must be MAJOR.MINOR.PATCH' % extension_path)
-        publish_config_path = manifest_path.parent / 'publish.json'
+        override = (libraries or {}).get(ext_id)
         library_path = None
         extra_files = []
-        if publish_config_path.is_file():
-            config = read_strict_json(publish_config_path)
-            if not isinstance(config, dict) or set(config) - {'library', 'files'}:
-                fail('%s may only contain library and files' % publish_config_path)
-            if 'library' in config:
-                library = config['library']
-                if not isinstance(library, str):
-                    fail('%s library must be a path string' % publish_config_path)
-                library_path = (manifest_path.parent / library).resolve()
-            files = config.get('files', [])
-            if not isinstance(files, list) or any(not isinstance(item, str) for item in files):
-                fail('%s files must be a list of path strings' % publish_config_path)
-            extra_files = [(manifest_path.parent / item).resolve() for item in files]
+        if override is not None:
+            library_path = Path(override['library']).resolve()
+            extra_files = [Path(item).resolve() for item in override.get('files', ())]
+        else:
+            publish_config_path = manifest_path.parent / 'publish.json'
+            if publish_config_path.is_file():
+                config = read_strict_json(publish_config_path)
+                if not isinstance(config, dict) or set(config) - {'library', 'files'}:
+                    fail('%s may only contain library and files' % publish_config_path)
+                if 'library' in config:
+                    library = config['library']
+                    if not isinstance(library, str):
+                        fail('%s library must be a path string' % publish_config_path)
+                    library_path = (manifest_path.parent / library).resolve()
+                files = config.get('files', [])
+                if not isinstance(files, list) or any(not isinstance(item, str) for item in files):
+                    fail('%s files must be a list of path strings' % publish_config_path)
+                extra_files = [(manifest_path.parent / item).resolve() for item in files]
         result = build_package(
             source_dir=manifest_path.parent, manifest_path=manifest_path, version=version,
             private_key=bytes(publisher_key), base_url=base,
@@ -572,6 +609,7 @@ def main(argv=None):
                       help='public HTTPS base URL of the store')
     sync.add_argument('--output', type=Path, default=Path('dist/packages'), help='output root (default: dist/packages)')
     sync.add_argument('--only', action='append', default=[], help='extension id to build (repeatable)')
+    sync.add_argument('--libraries', type=Path, help='libraries.json from build_sources.py (relative library paths)')
     args = parser.parse_args(argv)
     try:
         if args.command == 'build':
@@ -605,9 +643,10 @@ def main(argv=None):
             return 0
         if args.base_url is None:
             fail('--base-url or STORE_PUBLIC_BASE_URL is required')
+        libraries = load_library_map(args.libraries) if args.libraries is not None else None
         built = sync_sources(
             root=ROOT, publisher_key=args.publisher_key.read_bytes(), base_url=args.base_url,
-            output_root=args.output, only=args.only)
+            output_root=args.output, only=args.only, libraries=libraries)
         if not built:
             print('no source packages matched the configured publisher')
         else:
