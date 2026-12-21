@@ -119,7 +119,7 @@ class BuildSourcesTests(unittest.TestCase):
         self.assertEqual(len(runner.commands), 3)
         configure, build, test = runner.commands
         self.assertIn('-S', configure)
-        self.assertIn(str(source), configure)
+        self.assertEqual(Path(configure[configure.index('-S') + 1]).resolve(), source.resolve())
         self.assertIn('-G', configure)
         self.assertIn('Ninja', configure)
         self.assertIn('--build', build)
