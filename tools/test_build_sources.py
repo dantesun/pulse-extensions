@@ -233,8 +233,10 @@ class BuildSourcesTests(unittest.TestCase):
             'pulse/7zip/License.txt',
             'pulse/7zip/NOTICE.txt',
         ])
+        sevenzip_source = (pulse / 'extensions' / '7zip').resolve()
         sevenzip_configure = next(command for command in runner.commands
-                                  if '-S' in command and any(str(pulse / 'extensions' / '7zip') in part for part in command))
+                                  if '-S' in command and
+                                  Path(command[command.index('-S') + 1]).resolve() == sevenzip_source)
         self.assertIn('-DPULSE_7ZIP_RUST=ON', sevenzip_configure)
         self.assertIn('-DPULSE_7ZIP_DIR=%s' % engine.resolve(), sevenzip_configure)
         self.assertTrue((self.root / 'dist' / 'source-builds' / 'pulse' / '7zip' / '7z.dll').is_file())
