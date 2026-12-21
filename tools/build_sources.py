@@ -41,6 +41,18 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPORT_MARKERS = (b'PulsePluginEntryV1', b'PulsePluginSdkPreview')
 BUILD_CONFIG_FIELDS = {'library', 'files', 'cmake_args', 'target', 'skip_tests'}
 IGNORED_PARTS = {'build', 'dist', 'out', 'node_modules'}
+PULSE_EXTENSION_BUILDS = {
+    'pulse.desktop': {
+        'target': 'pulse_desktop',
+        'library': 'pulse_desktop.dll',
+        'files': ['pulse_desktop_host.exe', 'pulse_wallpaper_transcoder.exe', 'lumatext.dll'],
+    },
+    'pulse.7zip': {
+        'target': 'pulse_7zip',
+        'library': 'pulse_7zip.dll',
+        'files': ['pulse_7zip_worker.exe', '7z.dll', 'License.txt', 'NOTICE.txt'],
+    },
+}
 
 
 class BuildError(ValueError):
@@ -144,8 +156,72 @@ def _copy_artifact(source, destination_dir, used_names):
     shutil.copyfile(source, destination_dir / name)
 
 
+def _build_projects(root, sdk_include, pulse_root, pulse_7zip_dir):
+    projects = []
+    for source_dir, manifest_path in _source_dirs(root):
+        ext_id = _manifest_id(manifest_path)
+        relative = source_dir.resolve().relative_to(root / 'sources')
+        projects.append({
+            'id': ext_id,
+            'source_dir': source_dir,
+            'manifest_path': manifest_path,
+            'namespace': relative.as_posix(),
+            'source_label': (Path('sources') / relative).as_posix(),
+            'build_dir': None,
+            'sdk_include': sdk_include,
+            'build_config': _build_config(source_dir),
+            'file_overrides': {},
+        })
+    if pulse_root is not None:
+        pulse_root = Path(pulse_root).resolve()
+        pulse_sdk = pulse_root / 'sdk' / 'native' / 'include'
+        if not (pulse_sdk / 'pulse' / 'abi.h').is_file():
+            fail('pulse repository checkout is missing sdk/native/include/pulse/abi.h')
+        extensions = pulse_root / 'extensions'
+        if extensions.is_dir():
+            for manifest_path in sorted(extensions.glob('*/manifest.json')):
+                ext_id = _manifest_id(manifest_path)
+                template = PULSE_EXTENSION_BUILDS.get(ext_id)
+                if template is None:
+                    continue
+                source_dir = manifest_path.parent
+                slug = source_dir.name
+                extra_args = []
+                overrides = {}
+                if ext_id == 'pulse.7zip':
+                    if pulse_7zip_dir is None:
+                        fail('--pulse-7zip-dir is required to build pulse.7zip from the Pulse checkout')
+                    engine_dir = Path(pulse_7zip_dir).resolve()
+                    for name in ('7z.dll', 'License.txt'):
+                        if not (engine_dir / name).is_file():
+                            fail('--pulse-7zip-dir must contain %s' % name)
+                    extra_args = ['-DPULSE_7ZIP_RUST=ON', '-DPULSE_7ZIP_TESTS=OFF',
+                                  '-DPULSE_7ZIP_DIR=%s' % engine_dir]
+                else:
+                    overrides['lumatext.dll'] = pulse_root / 'third_party' / 'lumatext' / 'bin' / 'lumatext.dll'
+                projects.append({
+                    'id': ext_id,
+                    'source_dir': source_dir,
+                    'manifest_path': manifest_path,
+                    'namespace': 'pulse/' + slug,
+                    'source_label': 'pulse/' + source_dir.relative_to(pulse_root).as_posix(),
+                    'build_dir': None,
+                    'sdk_include': pulse_sdk,
+                    'build_config': {
+                        'library': template['library'],
+                        'files': list(template['files']),
+                        'target': template['target'],
+                        'skip_tests': True,
+                        'cmake_args': extra_args,
+                    },
+                    'file_overrides': overrides,
+                })
+    return projects
+
+
 def build_sources(*, root=ROOT, sdk_include, output, config='Release', build_root=None,
-                  only=None, jobs=None, runner=None, cmake='cmake', ctest='ctest'):
+                  only=None, jobs=None, runner=None, cmake='cmake', ctest='ctest',
+                  pulse_root=None, pulse_7zip_dir=None):
     root = Path(root).resolve()
     sdk_include = Path(sdk_include).resolve()
     if not (sdk_include / 'pulse' / 'abi.h').is_file():
@@ -154,24 +230,23 @@ def build_sources(*, root=ROOT, sdk_include, output, config='Release', build_roo
     build_root = Path(build_root).resolve() if build_root else root / 'build' / 'source-builds'
     output.mkdir(parents=True, exist_ok=True)
     only_set = set(only or [])
-    sources = _source_dirs(root)
+    projects = _build_projects(root, sdk_include, pulse_root, pulse_7zip_dir)
     libraries = {}
     built = []
     matched_only = set()
-    for source_dir, manifest_path in sources:
-        ext_id = _manifest_id(manifest_path)
+    for project in projects:
+        ext_id = project['id']
         if only_set and ext_id not in only_set:
             continue
         matched_only.add(ext_id)
         if ext_id in libraries:
             fail('duplicate source manifest for extension %s' % ext_id)
-        build_config = _build_config(source_dir)
-        relative = source_dir.resolve().relative_to(root / 'sources')
-        namespace = relative.as_posix()
-        build_dir = build_root / relative
-        configure = [cmake, '-S', str(source_dir), '-B', str(build_dir), '-G', 'Ninja',
+        build_config = project['build_config']
+        namespace = project['namespace']
+        build_dir = build_root / namespace
+        configure = [cmake, '-S', str(project['source_dir']), '-B', str(build_dir), '-G', 'Ninja',
                      '-DCMAKE_BUILD_TYPE=%s' % config,
-                     '-DPULSE_SDK_INCLUDE=%s' % sdk_include]
+                     '-DPULSE_SDK_INCLUDE=%s' % project['sdk_include']]
         configure.extend(build_config.get('cmake_args', []))
         _run(configure, runner=runner, cwd=root)
         build_command = [cmake, '--build', str(build_dir),
@@ -190,8 +265,12 @@ def build_sources(*, root=ROOT, sdk_include, output, config='Release', build_roo
         else:
             library = _find_entry_dll(build_dir)
         extras = []
+        overrides = project.get('file_overrides', {})
         for item in build_config.get('files', []):
-            extra = _inside(build_dir / item, build_dir, 'native sidecar')
+            if item in overrides:
+                extra = Path(overrides[item]).resolve()
+            else:
+                extra = _inside(build_dir / item, build_dir, 'native sidecar')
             if not extra.is_file():
                 fail('configured native sidecar was not built: %s' % extra)
             extras.append(extra)
@@ -207,7 +286,7 @@ def build_sources(*, root=ROOT, sdk_include, output, config='Release', build_roo
         libraries[ext_id] = {'library': library_rel, 'files': files_rel}
         built.append({
             'id': ext_id,
-            'source': (Path('sources') / relative).as_posix(),
+            'source': project['source_label'],
             'library': library_rel,
             'files': files_rel,
             'tests': tests_run,
@@ -225,16 +304,13 @@ def build_sources(*, root=ROOT, sdk_include, output, config='Release', build_roo
             'sdkInclude': str(sdk_include)}
 
 
-def _all_source_manifests(root):
-    return store_release._source_manifests(root)
-
-
-def pack_sources(*, root=ROOT, libraries_path, private_key, base_url, output_root, signer=None):
+def pack_sources(*, root=ROOT, libraries_path, private_key, base_url, output_root, signer=None,
+                 pulse_root=None):
     root = Path(root).resolve()
     output_root = Path(output_root).resolve()
     libraries = store_release.load_library_map(libraries_path)
     manifests = {}
-    for manifest_path in _all_source_manifests(root):
+    for manifest_path, is_pulse_checkout in store_release.source_manifest_entries(root, pulse_root):
         data = store_release.read_strict_json(manifest_path, 65536)
         if not isinstance(data, dict) or not isinstance(data.get('id'), str):
             fail('%s must have a string id' % manifest_path)
@@ -246,14 +322,14 @@ def pack_sources(*, root=ROOT, libraries_path, private_key, base_url, output_roo
         has_cmake = (manifest_path.parent / 'CMakeLists.txt').is_file()
         if has_cmake and ext_id not in libraries:
             fail('extension %s has CMakeLists.txt but no compiled library in %s' % (ext_id, libraries_path))
-        manifests[ext_id] = (manifest_path, data, has_cmake)
+        manifests[ext_id] = (manifest_path, data, has_cmake, is_pulse_checkout)
     if not manifests:
         fail('no extension source manifests found under %s' % (root / 'sources'))
     extra_libraries = sorted(set(libraries) - set(manifests))
     if extra_libraries:
         fail('libraries.json lists unknown source extensions: %s' % ', '.join(extra_libraries))
     built = []
-    for ext_id, (manifest_path, manifest_data, has_cmake) in sorted(manifests.items()):
+    for ext_id, (manifest_path, manifest_data, has_cmake, is_pulse_checkout) in sorted(manifests.items()):
         extension_path = root / 'extensions' / ext_id / 'extension.json'
         version = (manifest_data.get('showcase') or {}).get('version') if isinstance(manifest_data.get('showcase'), dict) else None
         released = None
@@ -282,7 +358,7 @@ def pack_sources(*, root=ROOT, libraries_path, private_key, base_url, output_roo
             private_key=bytes(private_key), base_url=base_url,
             output_dir=output_root / ext_id, released=released, min_pulse=min_pulse,
             sdk_preview=sdk_preview, notes=notes, library_path=library_path,
-            extra_files=extra_files, signer=signer)
+            extra_files=extra_files, signer=signer, allow_version_override=is_pulse_checkout)
         built.append(result)
     return built
 
@@ -297,12 +373,15 @@ def main(argv=None):
     build.add_argument('--config', default='Release', help='CMake build type (default: Release)')
     build.add_argument('--only', action='append', default=[], help='extension id to build (repeatable)')
     build.add_argument('--jobs', type=int, help='parallel build jobs')
+    build.add_argument('--pulse-root', type=Path, help='checkout of the Pulse repository for extensions/desktop and extensions/7zip')
+    build.add_argument('--pulse-7zip-dir', type=Path, help='directory with 7z.dll and License.txt for pulse.7zip')
     pack = commands.add_parser('pack', help='build local preview packages from source and libraries.json')
     pack.add_argument('--libraries', type=Path, required=True, help='libraries.json from build')
     pack.add_argument('--private-key', type=Path, required=True, help='publisher RSAFULLPRIVATEBLOB file')
     pack.add_argument('--base-url', default=os.environ.get('STORE_PUBLIC_BASE_URL'),
                       help='public HTTPS base URL used in preview release entries')
     pack.add_argument('--output', type=Path, default=Path('dist/preview-packages'), help='preview output root')
+    pack.add_argument('--pulse-root', type=Path, help='checkout of the Pulse repository for its extensions/* sources')
     args = parser.parse_args(argv)
     try:
         if args.command == 'build':
@@ -310,14 +389,15 @@ def main(argv=None):
                 fail('--jobs must be positive')
             result = build_sources(
                 root=ROOT, sdk_include=args.sdk_include, output=args.output,
-                config=args.config, build_root=args.build_root, only=args.only, jobs=args.jobs)
+                config=args.config, build_root=args.build_root, only=args.only, jobs=args.jobs,
+                pulse_root=args.pulse_root, pulse_7zip_dir=args.pulse_7zip_dir)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.base_url is None:
             fail('--base-url or STORE_PUBLIC_BASE_URL is required')
         built = pack_sources(
             root=ROOT, libraries_path=args.libraries, private_key=args.private_key.read_bytes(),
-            base_url=args.base_url, output_root=args.output)
+            base_url=args.base_url, output_root=args.output, pulse_root=args.pulse_root)
         print(json.dumps([{'id': item['id'], 'version': item['version'], 'archive': item['archive'],
                            'signature': item['signature']} for item in built],
                          ensure_ascii=False, indent=2))

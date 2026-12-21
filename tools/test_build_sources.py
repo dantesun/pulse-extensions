@@ -182,6 +182,67 @@ class BuildSourcesTests(unittest.TestCase):
             only=['example.native'], runner=FakeRunner({'pulse_demo.dll': self.dll}))
         self.assertEqual(result['entries']['example.native']['library'], 'demo/pulse_demo.dll')
 
+    def test_build_pulse_repository_extensions(self):
+        pulse = self.root / 'pulse'
+        (pulse / 'sdk' / 'native' / 'include' / 'pulse').mkdir(parents=True)
+        (pulse / 'sdk' / 'native' / 'include' / 'pulse' / 'abi.h').write_text('#define PULSE_SDK_PREVIEW 0u\n', encoding='utf-8')
+        (pulse / 'third_party' / 'lumatext' / 'bin').mkdir(parents=True)
+        (pulse / 'third_party' / 'lumatext' / 'bin' / 'lumatext.dll').write_bytes(fake_pe64(markers=False))
+        for folder, ext_id, version in (
+                ('desktop', 'pulse.desktop', None),
+                ('7zip', 'pulse.7zip', '1.1.7')):
+            source = pulse / 'extensions' / folder
+            manifest = native_manifest(ext_id)
+            manifest['resources'] = []
+            if version is None:
+                manifest.pop('showcase')
+            else:
+                manifest['showcase'] = {'version': version}
+            write_json(source / 'manifest.json', manifest)
+            (source / 'CMakeLists.txt').write_text('project(%s)\n' % folder, encoding='utf-8')
+        engine = self.root / 'engine'
+        engine.mkdir()
+        (engine / '7z.dll').write_bytes(fake_pe64(markers=False))
+        (engine / 'License.txt').write_text('7-Zip license\n', encoding='utf-8')
+        files = {
+            'pulse_desktop.dll': self.dll,
+            'pulse_desktop_host.exe': fake_pe64(markers=False),
+            'pulse_wallpaper_transcoder.exe': fake_pe64(markers=False),
+            'pulse_7zip.dll': self.dll,
+            'pulse_7zip_worker.exe': fake_pe64(markers=False),
+            '7z.dll': fake_pe64(markers=False),
+            'License.txt': b'7-Zip license\n',
+            'NOTICE.txt': b'notice\n',
+        }
+        runner = FakeRunner(files)
+        result = build_sources.build_sources(
+            root=self.root, sdk_include=self.sdk, output=self.root / 'dist' / 'source-builds',
+            build_root=self.root / 'build', runner=runner, pulse_root=pulse, pulse_7zip_dir=engine)
+        mapping = result['entries']
+        self.assertEqual(sorted(mapping), ['pulse.7zip', 'pulse.desktop'])
+        self.assertEqual(mapping['pulse.desktop']['library'], 'pulse/desktop/pulse_desktop.dll')
+        self.assertEqual(mapping['pulse.desktop']['files'], [
+            'pulse/desktop/pulse_desktop_host.exe',
+            'pulse/desktop/pulse_wallpaper_transcoder.exe',
+            'pulse/desktop/lumatext.dll',
+        ])
+        self.assertEqual(mapping['pulse.7zip']['library'], 'pulse/7zip/pulse_7zip.dll')
+        self.assertEqual(mapping['pulse.7zip']['files'], [
+            'pulse/7zip/pulse_7zip_worker.exe',
+            'pulse/7zip/7z.dll',
+            'pulse/7zip/License.txt',
+            'pulse/7zip/NOTICE.txt',
+        ])
+        sevenzip_configure = next(command for command in runner.commands
+                                  if '-S' in command and any(str(pulse / 'extensions' / '7zip') in part for part in command))
+        self.assertIn('-DPULSE_7ZIP_RUST=ON', sevenzip_configure)
+        self.assertIn('-DPULSE_7ZIP_DIR=%s' % engine.resolve(), sevenzip_configure)
+        self.assertTrue((self.root / 'dist' / 'source-builds' / 'pulse' / '7zip' / '7z.dll').is_file())
+        with self.assertRaises(build_sources.BuildError):
+            build_sources.build_sources(
+                root=self.root, sdk_include=self.sdk, output=self.root / 'dist' / 'no-engine',
+                build_root=self.root / 'build-no-engine', runner=FakeRunner(files), pulse_root=pulse)
+
     def test_pack_sources_builds_native_and_visual_previews(self):
         pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(fake_public_key()))
         native_source = self.root / 'sources' / 'native'
@@ -228,6 +289,34 @@ class BuildSourcesTests(unittest.TestCase):
                 root=self.root, libraries_path=libraries, private_key=b'key',
                 base_url='https://store.example.com', output_root=self.root / 'dist' / 'missing',
                 signer=signer)
+
+    def test_pack_pulse_repository_sources_overrides_stale_manifest_version(self):
+        pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(fake_public_key()))
+        pulse = self.root / 'pulse'
+        source = pulse / 'extensions' / '7zip'
+        manifest = native_manifest('pulse.7zip')
+        manifest['showcase'] = {'version': '1.1.7'}
+        write_json(source / 'manifest.json', manifest)
+        (source / 'CMakeLists.txt').write_text('project(7zip)\n', encoding='utf-8')
+        write_json(self.root / 'extensions' / 'pulse.7zip' / 'extension.json',
+                   dict(extension_entry(pin, version='1.1.11'), id='pulse.7zip'))
+        libraries = self.root / 'dist' / 'source-builds' / 'libraries.json'
+        library = self.root / 'dist' / 'source-builds' / 'pulse' / '7zip' / 'pulse_7zip.dll'
+        library.parent.mkdir(parents=True, exist_ok=True)
+        library.write_bytes(self.dll)
+        write_json(libraries, {'pulse.7zip': {'library': 'pulse/7zip/pulse_7zip.dll', 'files': []}})
+
+        def signer(prefix, data, key):
+            return {'formatVersion': 1, 'algorithm': 'RSA-PKCS1-SHA256', 'publisher': pin, 'signature': '00' * 256}
+
+        built = build_sources.pack_sources(
+            root=self.root, libraries_path=libraries, private_key=b'key',
+            base_url='https://store.example.com', output_root=self.root / 'dist' / 'preview-packages',
+            signer=signer, pulse_root=pulse)
+        self.assertEqual(built[0]['version'], '1.1.11')
+        with zipfile.ZipFile(built[0]['archive']) as archive:
+            package_manifest = json.loads(archive.read('manifest.json'))
+        self.assertEqual(package_manifest['showcase']['version'], '1.1.11')
 
 
 if __name__ == '__main__':

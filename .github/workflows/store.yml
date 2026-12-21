@@ -40,6 +40,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Pulse extension sources
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PULSE_SOURCE_REPOSITORY || format('{0}/pulse', github.repository_owner) }}
+          ref: ${{ vars.PULSE_SOURCE_REF || 'main' }}
+          path: external/pulse
+          sparse-checkout: |
+            extensions/desktop
+            extensions/7zip
+            src
+            cmake
+            native
+            sdk/native/include
+            third_party/lumatext
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -56,13 +70,28 @@ jobs:
           $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $expected) { throw "Native SDK SHA-256 mismatch ($actual != $expected)" }
           Expand-Archive -LiteralPath $archive -DestinationPath 'dist/sdk/root' -Force
+      - name: Prepare 7-Zip engine files
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $url = 'https://github.com/jimmgreen/pulse-extensions/releases/download/pulse.7zip-1.1.11/pulse.7zip-1.1.11.pulse-ext'
+          New-Item -ItemType Directory -Force -Path 'dist/pulse-7zip-engine' | Out-Null
+          $package = 'dist/pulse-7zip-engine/package.zip'
+          Invoke-WebRequest -Uri $url -OutFile $package -UseBasicParsing
+          Expand-Archive -LiteralPath $package -DestinationPath 'dist/pulse-7zip-engine/extract' -Force
+          Copy-Item -LiteralPath 'dist/pulse-7zip-engine/extract/7z.dll' -Destination 'dist/pulse-7zip-engine/7z.dll' -Force
+          Copy-Item -LiteralPath 'dist/pulse-7zip-engine/extract/License.txt' -Destination 'dist/pulse-7zip-engine/License.txt' -Force
+          $expected = 'bbd705e3b58ca7677c1e9e67473f166a6712da034dcb567d571fbb67507a443f'
+          $actual = (Get-FileHash -LiteralPath 'dist/pulse-7zip-engine/7z.dll' -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "7z.dll SHA-256 mismatch ($actual != $expected)" }
       - uses: ilammy/msvc-dev-cmd@v1
+      - uses: dtolnay/rust-toolchain@stable
       - name: Build native extension sources
-        run: python tools/build_sources.py build --sdk-include dist/sdk/root/sdk/native/include --output dist/source-builds
+        run: python tools/build_sources.py build --sdk-include dist/sdk/root/sdk/native/include --output dist/source-builds --pulse-root external/pulse --pulse-7zip-dir dist/pulse-7zip-engine
       - name: Generate preview signing key
         run: python tools/pulse_sign.py keygen --out-dir dist/ci-publisher --bits 2048
       - name: Package extension sources dry run
-        run: python tools/build_sources.py pack --libraries dist/source-builds/libraries.json --private-key dist/ci-publisher/publisher.private.blob --base-url https://preview.invalid --output dist/preview-packages
+        run: python tools/build_sources.py pack --libraries dist/source-builds/libraries.json --private-key dist/ci-publisher/publisher.private.blob --base-url https://preview.invalid --output dist/preview-packages --pulse-root external/pulse
       - uses: actions/upload-artifact@v4
         with:
           name: source-builds
@@ -91,6 +120,15 @@ jobs:
       STORE_CATALOG_EXPIRES_DAYS: ${{ vars.STORE_CATALOG_EXPIRES_DAYS }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Pulse extension manifests
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PULSE_SOURCE_REPOSITORY || format('{0}/pulse', github.repository_owner) }}
+          ref: ${{ vars.PULSE_SOURCE_REF || 'main' }}
+          path: external/pulse
+          sparse-checkout: |
+            extensions/desktop
+            extensions/7zip
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -116,7 +154,7 @@ jobs:
       - name: Build and sign versioned extension packages
         shell: pwsh
         run: |
-          python tools/store_release.py sync --publisher-key tools/publisher.private.blob --base-url "$env:STORE_PUBLIC_BASE_URL" --output dist/packages --libraries dist/source-builds/libraries.json
+          python tools/store_release.py sync --publisher-key tools/publisher.private.blob --base-url "$env:STORE_PUBLIC_BASE_URL" --output dist/packages --libraries dist/source-builds/libraries.json --pulse-root external/pulse
           if ($LASTEXITCODE -ne 0) { throw 'Versioned package build failed' }
           python tools/catalog.py validate
           if ($LASTEXITCODE -ne 0) { throw 'Catalog validation failed after package build' }

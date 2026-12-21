@@ -227,7 +227,8 @@ def zip_member(name, data):
     return info, data
 
 
-def package_bytes(manifest, source_dir, *, version, library_path=None, extra_files=()):
+def package_bytes(manifest, source_dir, *, version, library_path=None, extra_files=(),
+                  allow_version_override=False):
     """Return (manifest_bytes, archive_bytes, manifest_dict)."""
     if not isinstance(manifest, dict):
         fail('manifest must be a JSON object')
@@ -244,7 +245,9 @@ def package_bytes(manifest, source_dir, *, version, library_path=None, extra_fil
     elif 'version' not in showcase:
         showcase['version'] = version
     elif showcase.get('version') != version:
-        fail('manifest showcase.version %r does not match release version %r' % (showcase.get('version'), version))
+        if not allow_version_override:
+            fail('manifest showcase.version %r does not match release version %r' % (showcase.get('version'), version))
+        showcase['version'] = version
     if library_path is not None and manifest.get('native') is not None:
         fail('manifest already declares native; omit --library')
     native, native_members = (native_from_manifest(manifest, source_dir) if manifest.get('native') is not None
@@ -296,7 +299,8 @@ def package_bytes(manifest, source_dir, *, version, library_path=None, extra_fil
 
 def build_package(*, source_dir=None, manifest_path=None, archive_path=None, version=None, private_key,
                   base_url, output_dir, released=None, min_pulse='1.0.65', sdk_preview=0,
-                  notes=None, library_path=None, extra_files=(), signer=None):
+                  notes=None, library_path=None, extra_files=(), signer=None,
+                  allow_version_override=False):
     base = base_url.rstrip('/') if isinstance(base_url, str) else ''
     if not base or not catalog.valid_https_url(base):
         fail('base URL must be a valid https URL without query or fragment')
@@ -357,7 +361,8 @@ def build_package(*, source_dir=None, manifest_path=None, archive_path=None, ver
         if not valid_semver(version):
             fail('version must be MAJOR.MINOR.PATCH or present in showcase.version')
         manifest_bytes, archive_bytes, manifest = package_bytes(
-            manifest, source_dir, version=version, library_path=library_path, extra_files=extra_files)
+            manifest, source_dir, version=version, library_path=library_path, extra_files=extra_files,
+            allow_version_override=allow_version_override)
     if not valid_semver(version):
         fail('version must be MAJOR.MINOR.PATCH')
     localized_notes = notes or {'zh': '版本 %s' % version, 'en': 'Release %s' % version}
@@ -447,6 +452,17 @@ def _source_manifests(root):
     return found
 
 
+def source_manifest_entries(root, pulse_root=None):
+    """Return (manifest_path, is_pulse_checkout) for local and Pulse repo sources."""
+    entries = [(path, False) for path in _source_manifests(root)]
+    if pulse_root is not None:
+        extensions = Path(pulse_root) / 'extensions'
+        if extensions.is_dir():
+            for path in sorted(extensions.glob('*/manifest.json')):
+                entries.append((path, True))
+    return entries
+
+
 def load_library_map(path):
     """Load libraries.json produced by build_sources.py (paths relative to that file)."""
     path = Path(path).resolve()
@@ -479,7 +495,7 @@ def load_library_map(path):
 
 
 def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signer=None, identity=None,
-                 libraries=None):
+                 libraries=None, pulse_root=None):
     root = Path(root)
     base = base_url.rstrip('/') if isinstance(base_url, str) else ''
     if not base or not catalog.valid_https_url(base):
@@ -496,11 +512,16 @@ def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signe
     signer = signer or pulse_sign.sign
     only_set = set(only or [])
     built = []
-    for manifest_path in _source_manifests(root):
+    seen_ids = set()
+    entries = source_manifest_entries(root, pulse_root)
+    for manifest_path, is_pulse_checkout in entries:
         manifest = read_strict_json(manifest_path, 65536)
         ext_id = manifest.get('id') if isinstance(manifest, dict) else None
         if not isinstance(ext_id, str):
             fail('%s must have a string id' % manifest_path)
+        if ext_id in seen_ids:
+            fail('duplicate source manifest for extension %s' % ext_id)
+        seen_ids.add(ext_id)
         if only_set and ext_id not in only_set:
             continue
         extension_path = root / 'extensions' / ext_id / 'extension.json'
@@ -547,7 +568,8 @@ def sync_sources(*, root, publisher_key, base_url, output_root, only=None, signe
             output_dir=Path(output_root) / ext_id / version,
             released=newest.get('released'), min_pulse=newest.get('minPulse', '1.0.65'),
             sdk_preview=newest.get('sdkPreview', 0), notes=newest.get('notes'),
-            library_path=library_path, extra_files=extra_files, signer=signer)
+            library_path=library_path, extra_files=extra_files, signer=signer,
+            allow_version_override=is_pulse_checkout)
         if result['publisher'] != publisher_id:
             fail('signed package publisher %s does not match configured publisher %s' %
                  (result['publisher'], publisher_id))
@@ -610,6 +632,7 @@ def main(argv=None):
     sync.add_argument('--output', type=Path, default=Path('dist/packages'), help='output root (default: dist/packages)')
     sync.add_argument('--only', action='append', default=[], help='extension id to build (repeatable)')
     sync.add_argument('--libraries', type=Path, help='libraries.json from build_sources.py (relative library paths)')
+    sync.add_argument('--pulse-root', type=Path, help='checkout of the Pulse repository for its extensions/* sources')
     args = parser.parse_args(argv)
     try:
         if args.command == 'build':
@@ -646,7 +669,7 @@ def main(argv=None):
         libraries = load_library_map(args.libraries) if args.libraries is not None else None
         built = sync_sources(
             root=ROOT, publisher_key=args.publisher_key.read_bytes(), base_url=args.base_url,
-            output_root=args.output, only=args.only, libraries=libraries)
+            output_root=args.output, only=args.only, libraries=libraries, pulse_root=args.pulse_root)
         if not built:
             print('no source packages matched the configured publisher')
         else:

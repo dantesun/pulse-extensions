@@ -275,6 +275,52 @@ class StoreReleaseTests(unittest.TestCase):
         self.assertEqual(updated['versions'][0]['manifestSha256'], built[0]['entry']['manifestSha256'])
         self.assertEqual(updated['versions'][0]['resources'], ['settings.own'])
 
+    def test_sync_sources_from_pulse_repository_allows_version_stamp(self):
+        write_json(self.root / 'publishers' / (self.pin + '.json'), {
+            'formatVersion': 1, 'id': self.pin, 'name': 'Store', 'publicKey': fake_public_key(),
+            'official': True,
+        })
+        pulse = self.root / 'pulse'
+        manifest = {
+            'apiVersion': 1, 'id': 'pulse.7zip', 'name': '7-Zip',
+            'resources': ['settings.own'], 'contributes': {},
+            'showcase': {'version': '1.1.7'},
+        }
+        write_json(pulse / 'extensions' / '7zip' / 'manifest.json', manifest)
+        write_json(self.root / 'extensions' / 'pulse.7zip' / 'extension.json', {
+            'formatVersion': 1, 'id': 'pulse.7zip', 'publisher': self.pin,
+            'name': {'zh': '7-Zip', 'en': '7-Zip'},
+            'summary': {'zh': '压缩', 'en': 'Archives'},
+            'description': {'zh': '压缩', 'en': 'Archives'},
+            'category': 'tools', 'icon': {'glyph': 'archive', 'color': '#A16207'},
+            'license': 'LGPL-2.1-or-later',
+            'versions': [{
+                'version': '1.1.11', 'released': '2026-12-21', 'minPulse': '1.0.65', 'sdkPreview': 0,
+                'manifestSha256': '0' * 64, 'resources': ['settings.own'], 'notes': {'zh': '更新', 'en': 'Update'},
+                'package': {'url': 'https://old.example.com/old.pulse-ext', 'size': 1, 'sha256': '0' * 64},
+                'signature': {'url': 'https://old.example.com/old.pulse-ext.sig.json', 'size': 1, 'sha256': '0' * 64},
+            }],
+        })
+        libraries_path = self.root / 'dist' / 'source-builds' / 'libraries.json'
+        built_dll = self.root / 'dist' / 'source-builds' / 'pulse' / '7zip' / 'pulse_7zip.dll'
+        built_dll.parent.mkdir(parents=True, exist_ok=True)
+        built_dll.write_bytes(fake_pe64())
+        write_json(libraries_path, {'pulse.7zip': {'library': 'pulse/7zip/pulse_7zip.dll', 'files': []}})
+        libraries = store_release.load_library_map(libraries_path)
+        built = store_release.sync_sources(
+            root=self.root, publisher_key=self.key, base_url=self.base,
+            output_root=self.root / 'dist' / 'packages', identity=(self.pin, None),
+            signer=self.sign, libraries=libraries, pulse_root=pulse)
+        self.assertEqual(built[0]['id'], 'pulse.7zip')
+        self.assertEqual(built[0]['version'], '1.1.11')
+        with zipfile.ZipFile(built[0]['archive']) as package:
+            package_manifest = json.loads(package.read('manifest.json'))
+        self.assertEqual(package_manifest['showcase']['version'], '1.1.11')
+        updated = json.loads((self.root / 'extensions' / 'pulse.7zip' / 'extension.json').read_text(encoding='utf-8'))
+        self.assertEqual(updated['versions'][0]['version'], '1.1.11')
+        self.assertEqual(updated['versions'][0]['package']['url'],
+                         self.base + '/pulse.7zip/1.1.11/pulse.7zip-1.1.11.pulse-ext')
+
     def test_load_library_map_rejects_missing_and_invalid_entries(self):
         libraries_path = self.root / 'libraries.json'
         write_json(libraries_path, {'example.native': {'library': 'missing.dll', 'files': []}})
