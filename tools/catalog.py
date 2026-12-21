@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pulse_sign  # noqa: E402
 import visual_package  # noqa: E402
+import catalog_icons  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_REPO = 'jimmgreen/pulse-extensions'
@@ -251,6 +252,8 @@ def check_download(extension, release, publishers):
     except ValueError as error:
         fail(where, 'manifest signature does not verify: %s' % error)
 
+    return manifest_bytes
+
 
 def build_index(publishers, extensions):
     def publisher(item):
@@ -303,9 +306,16 @@ def main(argv=None):
             (args.output / 'index.json').write_bytes(index)
             print('wrote %s' % (args.output / 'index.json'))
             return 0
+        manifests = {}
         for extension in extensions:
-            for release in extension['versions']:
-                check_download(extension, release, publishers)
+            for position, release in enumerate(extension['versions']):
+                raw = check_download(extension, release, publishers)
+                if position == 0:
+                    manifests[extension['id']] = raw
+        try:
+            artwork = catalog_icons.build(index, manifests)
+        except ValueError as error:
+            fail('icons.json', str(error))
         signature = pulse_sign.sign(pulse_sign.CATALOG_PREFIX, index, args.private_key.read_bytes())
         official = [pin for pin, item in publishers.items() if item.get('official')]
         if signature['publisher'] not in official:
@@ -314,6 +324,7 @@ def main(argv=None):
             out = Path(temporary)
             (out / 'index.json').write_bytes(index)
             (out / 'index.sig.json').write_bytes(dump(signature))
+            (out / 'icons.json').write_bytes(artwork)
             if args.dry_run:
                 print('dry run: index.json %d bytes, signed by %s' % (len(index), signature['publisher']))
                 return 0
@@ -324,7 +335,8 @@ def main(argv=None):
                                 'Extension catalog', '--notes', 'Signed index of reviewed Pulse extensions. '
                                 'Updated by tools/catalog.py publish.', '--latest'], check=True)
             subprocess.run(['gh', 'release', 'upload', CATALOG_TAG, str(out / 'index.json'),
-                            str(out / 'index.sig.json'), '--clobber', '--repo', CATALOG_REPO], check=True)
+                            str(out / 'index.sig.json'), str(out / 'icons.json'),
+                            '--clobber', '--repo', CATALOG_REPO], check=True)
         print('published catalog: %d extensions' % len(extensions))
         return 0
     except CatalogError as error:

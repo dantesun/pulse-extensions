@@ -97,6 +97,33 @@ python tools/pulse_sign.py sign-manifest out/manifest.json --private-key "$env:L
 
 分类：`fileops` 文件操作、`preview` 预览、`search` 搜索、`panel` 面板、`tools` 工具。图标从 `archive film image doc find ocr git rename duplicate compress cloud puzzle` 中选一个，颜色用大写 `#RRGGBB`。
 
+<a id="store-icons"></a>
+
+### 安装前的自定义图标 · Pre-install icons
+
+在插件的 `manifest.json` 中声明矢量图标，用 `showcase.icon` 引用同一清单的 `contributes.icons[].id`。例如下面的终端图标。将字段并入现有清单，重新打包并由发布者签名。
+
+```json
+{
+  "showcase": { "icon": "my-terminal", "iconColor": "#087E88" },
+  "contributes": {
+    "icons": [{
+      "id": "my-terminal",
+      "viewBox": 24,
+      "layers": [
+        { "path": "M5 6 L11 12 L5 18 M13 18 H20", "stroke": true, "strokeWidth": 1.8, "color": "inherit" }
+      ]
+    }]
+  }
+}
+```
+
+商店 `extension.json` 继续填写内置 `icon.glyph` 和 `icon.color`。建议让背景色和 `iconColor` 一致。优先使用 `inherit`，方便小尺寸和深浅主题显示。路径支持 M、L、H、V、C、S、A、Z 及小写形式。每个图标最多 32 层，每层路径最多 2048 字节，合计最多 8192 字节。不要嵌入 SVG 文档、脚本或外部链接。
+
+维护者执行 `tools/catalog.py publish` 时，会从验证通过的最新版本提取图标所在的清单原文，生成 `icons.json`。支持此功能的插件中心先展示目录，再按需加载图标。每份清单的 SHA-256 必须匹配官方签名目录中的 `manifestSha256`。图标缺失或验证失败时使用内置图标，不影响下载。客户端无须为显示图标而运行插件。
+
+Use the same package-local ID in `showcase.icon` and `contributes.icons`. Keep the built-in catalog glyph for fallback. The store publishes the original manifest bytes in an optional artwork file. Compatible clients check them against the signed catalog before drawing. See [WSL](sources/wsl/manifest.json) for a complete example.
+
 ## 5. 审核 · Review
 
 维护者会检查：源码或构建说明可获取；行为与说明一致；不上传用户数据；写入文件通过 Pulse 的确认与暂存流程；许可证与第三方声明齐全。合并后维护者发布新的签名目录，Pulse 在下次检查时看到新版本。
