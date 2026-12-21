@@ -125,6 +125,34 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(catalog.CatalogError):
             catalog.load_publishers()
 
+    def test_build_catalog_sequence_and_expires(self):
+        public_key = fake_public_key()
+        pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(public_key))
+        self.write_tree(pin, public_key, official=False)
+        output = self.root / 'out'
+        code = catalog.main(['build', '--output', str(output), '--generated', '2026-12-21T00:00:00Z',
+                             '--expires-days', '30', '--sequence', '5'])
+        self.assertEqual(code, 0)
+        index = json.loads((output / 'index.json').read_text(encoding='utf-8'))
+        self.assertEqual(index['generated'], '2026-12-21T00:00:00Z')
+        self.assertEqual(index['expires'], '2027-01-20T00:00:00Z')
+        self.assertEqual(index['sequence'], 5)
+        next_output = self.root / 'next'
+        code = catalog.main(['build', '--output', str(next_output), '--generated', '2026-12-21T01:00:00Z',
+                             '--previous-index', str(output / 'index.json'), '--expires-days', '1'])
+        self.assertEqual(code, 0)
+        next_index = json.loads((next_output / 'index.json').read_text(encoding='utf-8'))
+        self.assertEqual(next_index['sequence'], 6)
+        self.assertEqual(next_index['expires'], '2026-12-22T01:00:00Z')
+        bad_output = self.root / 'bad'
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            code = catalog.main(['build', '--output', str(bad_output),
+                                 '--previous-index', str(output / 'index.json'), '--sequence', '5'])
+        self.assertEqual(code, 1)
+        self.assertFalse((bad_output / 'index.json').exists())
+        self.assertIn('sequence', stderr.getvalue())
+
     @unittest.skipUnless(os.name == 'nt', 'Windows CNG is required for catalog signing')
     def test_publish_writes_signed_catalog_without_github_upload(self):
         keys = self.root / 'keys'

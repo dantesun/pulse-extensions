@@ -54,7 +54,7 @@ jobs:
         shell: pwsh
         run: |
           $missing = @()
-          foreach ($name in @('CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'STORE_R2_BUCKET', 'STORE_CATALOG_PRIVATE_KEY_B64')) {
+          foreach ($name in @('CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'STORE_R2_BUCKET', 'STORE_PUBLIC_BASE_URL', 'STORE_CATALOG_PRIVATE_KEY_B64')) {
             if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { $missing += $name }
           }
           if ($missing.Count -gt 0) { throw "Missing repository configuration: $($missing -join ', ')" }
@@ -66,7 +66,19 @@ jobs:
       - name: Build signed catalog
         shell: pwsh
         run: |
-          python tools/catalog.py publish --private-key tools/catalog.private.blob --output dist/store
+          $arguments = @('tools/catalog.py', 'publish', '--private-key', 'tools/catalog.private.blob',
+            '--output', 'dist/store', '--expires-days', '30')
+          $previous = 'dist/previous-index.json'
+          try {
+            Invoke-WebRequest "$($env:STORE_PUBLIC_BASE_URL.TrimEnd('/'))/index.json" -UseBasicParsing -OutFile $previous | Out-Null
+            $arguments += @('--previous-index', $previous)
+          } catch {
+            $status = $null
+            if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+            if ($status -ne 404) { throw "Could not read previous catalog: $($_.Exception.Message)" }
+            $arguments += @('--sequence', '1')
+          }
+          python @arguments
           if ($LASTEXITCODE -ne 0) { throw 'Signed catalog build failed' }
       - name: Upload catalog to Cloudflare R2
         shell: pwsh
@@ -75,3 +87,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'R2 index.json upload failed' }
           npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/index.sig.json" --file dist/store/index.sig.json --content-type application/json --remote
           if ($LASTEXITCODE -ne 0) { throw 'R2 index.sig.json upload failed' }
+      - name: Upload versioned package artifacts to Cloudflare R2
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'dist/packages')) { Write-Host 'No dist/packages artifacts in this repository revision'; exit 0 }
+          $root = (Resolve-Path 'dist/packages').Path
+          Get-ChildItem -Path $root -File -Recurse | ForEach-Object {
+            $relative = $_.FullName.Substring($root.Length + 1).Replace('\', '/')
+            npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/$relative" --file $_.FullName --content-type application/octet-stream --remote
+            if ($LASTEXITCODE -ne 0) { throw "R2 package upload failed: $relative" }
+          }

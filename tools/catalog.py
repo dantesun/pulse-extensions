@@ -16,7 +16,7 @@ import re
 import sys
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,6 +25,7 @@ import visual_package  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_ASSET_URL = 4096
+MAX_SEQUENCE = 9007199254740991
 LOCALES = ('zh', 'en', 'tw')
 CATEGORIES = ('fileops', 'preview', 'search', 'panel', 'tools')
 GLYPHS = ('archive', 'film', 'image', 'doc', 'find', 'ocr', 'git', 'rename', 'duplicate', 'compress', 'cloud', 'puzzle')
@@ -283,20 +284,74 @@ def check_download(extension, release, publishers):
         fail(where, 'manifest signature does not verify: %s' % error)
 
 
-def build_index(publishers, extensions):
+def valid_timestamp(value, where):
+    if not isinstance(value, str) or len(value) != 20 or value[10] != 'T' or not value.endswith('Z'):
+        fail(where, 'must be YYYY-MM-DDTHH:MM:SSZ')
+    try:
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    except ValueError:
+        fail(where, 'must be YYYY-MM-DDTHH:MM:SSZ')
+
+
+def build_index(publishers, extensions, *, generated=None, expires=None, sequence=None):
     def publisher(item):
         entry = {'id': item['id'], 'name': item['name'], 'publicKey': item['publicKey'],
                  'official': bool(item.get('official'))}
         if 'url' in item:
             entry['url'] = item['url']
         return entry
+    stamp = generated or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    valid_timestamp(stamp, 'generated')
+    if expires is not None:
+        if valid_timestamp(expires, 'expires') < valid_timestamp(stamp, 'generated'):
+            fail('expires', 'expires must not precede generated')
+    if sequence is not None and (type(sequence) is not int or not 1 <= sequence <= MAX_SEQUENCE):
+        fail('sequence', 'sequence must be an integer in [1, 9007199254740991]')
     used = sorted({item['publisher'] for item in extensions})
-    return {
-        'formatVersion': 1,
-        'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'publishers': [publisher(publishers[pin]) for pin in used],
-        'extensions': sorted(extensions, key=lambda item: (not publishers[item['publisher']].get('official'), item['id'])),
-    }
+    index = {'formatVersion': 1, 'generated': stamp}
+    if expires is not None:
+        index['expires'] = expires
+    if sequence is not None:
+        index['sequence'] = sequence
+    index['publishers'] = [publisher(publishers[pin]) for pin in used]
+    index['extensions'] = sorted(
+        extensions, key=lambda item: (not publishers[item['publisher']].get('official'), item['id']))
+    return index
+
+
+def versioning_options(args):
+    generated = args.generated
+    if generated is not None:
+        valid_timestamp(generated, 'generated')
+    else:
+        generated = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    if args.expires is not None and args.expires_days is not None:
+        fail('expires', 'use either --expires or --expires-days')
+    expires = args.expires
+    if args.expires_days is not None:
+        if type(args.expires_days) is not int or not 1 <= args.expires_days <= 3650:
+            fail('expires', 'expires-days must be an integer in [1, 3650]')
+        expires = (valid_timestamp(generated, 'generated') +
+                   timedelta(days=args.expires_days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    sequence = args.sequence
+    if args.previous_index is not None:
+        if not args.previous_index.is_file():
+            fail('previous_index', 'previous index does not exist: %s' % args.previous_index)
+        previous = strict_load(args.previous_index)
+        if not isinstance(previous, dict):
+            fail('previous_index', 'previous index must be a JSON object')
+        previous_sequence = previous.get('sequence')
+        if previous_sequence is not None and (
+                type(previous_sequence) is not int or not 0 <= previous_sequence < MAX_SEQUENCE):
+            fail('previous_index', 'previous index has invalid sequence')
+        next_sequence = (previous_sequence or 0) + 1
+        if sequence is None:
+            sequence = next_sequence
+        elif sequence < next_sequence:
+            fail('sequence', 'sequence must be greater than previous index sequence')
+    if sequence is not None and (type(sequence) is not int or not 1 <= sequence <= MAX_SEQUENCE):
+        fail('sequence', 'sequence must be an integer in [1, 9007199254740991]')
+    return generated, expires, sequence
 
 
 def dump(value):
@@ -315,6 +370,12 @@ def main(argv=None):
     publish.add_argument('--private-key', type=Path, required=True)
     publish.add_argument('--output', type=Path, help='write signed index.json and index.sig.json here')
     publish.add_argument('--dry-run', action='store_true')
+    for command in (build, publish):
+        command.add_argument('--generated', help='UTC timestamp YYYY-MM-DDTHH:MM:SSZ')
+        command.add_argument('--expires', help='UTC expiry timestamp YYYY-MM-DDTHH:MM:SSZ')
+        command.add_argument('--expires-days', type=int, help='expiry offset in days from generated')
+        command.add_argument('--sequence', type=int, help='monotonic catalog sequence')
+        command.add_argument('--previous-index', type=Path, help='previous index.json for monotonic sequence')
     args = parser.parse_args(argv)
     try:
         publishers = load_publishers()
@@ -329,7 +390,9 @@ def main(argv=None):
                         print('verified %s %s' % (extension['id'], release['version']))
             print('catalog ok: %d publishers, %d extensions' % (len(publishers), len(extensions)))
             return 0
-        index = dump(build_index(publishers, extensions))
+        generated, expires, sequence = versioning_options(args)
+        index = dump(build_index(publishers, extensions, generated=generated, expires=expires,
+                                 sequence=sequence))
         if args.command == 'build':
             args.output.mkdir(parents=True, exist_ok=True)
             (args.output / 'index.json').write_bytes(index)
