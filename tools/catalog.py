@@ -13,9 +13,7 @@ import hashlib
 import io
 import json
 import re
-import subprocess
 import sys
-import tempfile
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -26,8 +24,7 @@ import pulse_sign  # noqa: E402
 import visual_package  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG_REPO = 'jimmgreen/pulse-extensions'
-CATALOG_TAG = 'catalog'
+MAX_ASSET_URL = 4096
 LOCALES = ('zh', 'en', 'tw')
 CATEGORIES = ('fileops', 'preview', 'search', 'panel', 'tools')
 GLYPHS = ('archive', 'film', 'image', 'doc', 'find', 'ocr', 'git', 'rename', 'duplicate', 'compress', 'cloud', 'puzzle')
@@ -38,8 +35,6 @@ RESOURCES = ('context.read', 'files.readCurrentDirectory', 'operations.own', 'se
 ID = re.compile(r'^[a-z0-9][a-z0-9-]{0,30}(\.[a-z0-9][a-z0-9-]{0,30}){1,3}$')
 VERSION = re.compile(r'^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$')
 PULSE_VERSION = re.compile(r'^\d{1,3}\.\d{1,3}\.\d{1,4}$')
-RELEASE_URL = re.compile(r'^https://github\.com/[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}/releases/download/'
-                         r'[A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,128}$')
 HTTPS_URL = re.compile(r'^https://[A-Za-z0-9.-]+(/[A-Za-z0-9._~%/+-]*)?$')
 COLOR = re.compile(r'^#[0-9A-F]{6}$')
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
@@ -52,6 +47,43 @@ class CatalogError(ValueError):
 
 def fail(where, message):
     raise CatalogError('%s: %s' % (where, message))
+
+
+def valid_https_url(url, max_length=2048):
+    if not isinstance(url, str) or len(url) > max_length or not HTTPS_URL.fullmatch(url):
+        return False
+    slash = url.find('/', 8)
+    host = url[8:] if slash < 0 else url[8:slash]
+    if len(host) > 253 or '.' not in host or host.endswith('.'):
+        return False
+    labels = host.split('.')
+    if any(not label or len(label) > 63 or label.startswith('-') or label.endswith('-')
+           for label in labels):
+        return False
+    numeric = all(label.isdigit() for label in labels)
+    lower_host = host.lower()
+    if numeric or lower_host.endswith('.localhost') or lower_host.endswith('.local'):
+        return False
+    if slash < 0:
+        return True
+    path = url[slash:]
+    if '/../' in path or '/./' in path or path.endswith('/..') or path.endswith('/.'):
+        return False
+    index = 0
+    while index < len(path):
+        if path[index] == '%':
+            if index + 2 >= len(path) or not re.fullmatch(r'[0-9A-Fa-f]{2}', path[index + 1:index + 3]):
+                return False
+            code = int(path[index + 1:index + 3], 16)
+            if code <= 32 or code == 127 or chr(code) in ('/', '\\', '.', '%', ':', '@'):
+                return False
+            index += 2
+        index += 1
+    return True
+
+
+def valid_asset_url(url, suffix):
+    return isinstance(url, str) and url.endswith(suffix) and valid_https_url(url, MAX_ASSET_URL)
 
 
 def strict_load(path):
@@ -102,10 +134,10 @@ def load_publishers():
         if data['formatVersion'] != 1:
             fail(path, 'formatVersion must be 1')
         text('%s name' % path, data['name'], 60)
-        if 'url' in data and not HTTPS_URL.match(data['url']):
+        if 'url' in data and not valid_https_url(data['url']):
             fail(path, 'url must be https')
-        if 'official' in data and data['official'] is not True:
-            fail(path, 'official may only be true')
+        if 'official' in data and type(data['official']) is not bool:
+            fail(path, 'official must be a boolean')
         try:
             pin = pulse_sign.fingerprint(pulse_sign.hex_bytes(data['publicKey']))
         except ValueError as error:
@@ -140,7 +172,7 @@ def load_extensions(publishers):
             fail(path, 'icon.glyph must be one of %s and icon.color #RRGGBB (upper case)' % ', '.join(GLYPHS))
         text('%s license' % path, data['license'], 80)
         for key in ('homepage', 'source'):
-            if key in data and not HTTPS_URL.match(data[key]):
+            if key in data and not valid_https_url(data[key]):
                 fail(path, '%s must be an https URL' % key)
         if 'tags' in data and (not isinstance(data['tags'], list) or len(data['tags']) > 8):
             fail(path, 'tags must be a list of at most 8 items')
@@ -170,17 +202,16 @@ def load_extensions(publishers):
                     any(item not in RESOURCES for item in release['resources']) or
                     len(set(release['resources'])) != len(release['resources'])):
                 fail(where, 'resources may only contain ' + ', '.join(RESOURCES))
-            for key, limit in (('package', MAX_PACKAGE), ('signature', 16384)):
+            for key, limit, suffix in (('package', MAX_PACKAGE, '.pulse-ext'),
+                                       ('signature', 16384, '.sig.json')):
                 fields('%s %s' % (where, key), release[key], ('url', 'size', 'sha256'))
                 item = release[key]
-                if not RELEASE_URL.match(item['url']):
-                    fail(where, '%s.url must be a GitHub release asset URL (mirrors only accelerate those)' % key)
+                if not valid_asset_url(item['url'], suffix):
+                    fail(where, '%s.url must be an HTTPS URL ending with %s' % (key, suffix))
                 if type(item['size']) is not int or not 0 < item['size'] <= limit:
                     fail(where, '%s.size out of range' % key)
                 if not SHA256.match(item['sha256']):
                     fail(where, '%s.sha256 must be 64 lowercase hex digits' % key)
-            if not release['package']['url'].endswith('.pulse-ext') or not release['signature']['url'].endswith('.sig.json'):
-                fail(where, 'package must be a .pulse-ext and signature a .sig.json')
             localized('%s notes' % where, release['notes'], 600)
         if [r['version'] for r in data['versions']] != sorted(seen, key=version_key, reverse=True):
             fail(path, 'versions must be listed newest first')
@@ -282,6 +313,7 @@ def main(argv=None):
     build.add_argument('--output', type=Path, required=True)
     publish = commands.add_parser('publish')
     publish.add_argument('--private-key', type=Path, required=True)
+    publish.add_argument('--output', type=Path, help='write signed index.json and index.sig.json here')
     publish.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     try:
@@ -307,25 +339,19 @@ def main(argv=None):
             for release in extension['versions']:
                 check_download(extension, release, publishers)
         signature = pulse_sign.sign(pulse_sign.CATALOG_PREFIX, index, args.private_key.read_bytes())
-        official = [pin for pin, item in publishers.items() if item.get('official')]
-        if signature['publisher'] not in official:
-            fail('publish', 'the catalog must be signed with an official publisher key')
-        with tempfile.TemporaryDirectory() as temporary:
-            out = Path(temporary)
-            (out / 'index.json').write_bytes(index)
-            (out / 'index.sig.json').write_bytes(dump(signature))
-            if args.dry_run:
-                print('dry run: index.json %d bytes, signed by %s' % (len(index), signature['publisher']))
-                return 0
-            exists = subprocess.run(['gh', 'release', 'view', CATALOG_TAG, '--repo', CATALOG_REPO],
-                                    capture_output=True).returncode == 0
-            if not exists:
-                subprocess.run(['gh', 'release', 'create', CATALOG_TAG, '--repo', CATALOG_REPO, '--title',
-                                'Extension catalog', '--notes', 'Signed index of reviewed Pulse extensions. '
-                                'Updated by tools/catalog.py publish.', '--latest'], check=True)
-            subprocess.run(['gh', 'release', 'upload', CATALOG_TAG, str(out / 'index.json'),
-                            str(out / 'index.sig.json'), '--clobber', '--repo', CATALOG_REPO], check=True)
-        print('published catalog: %d extensions' % len(extensions))
+        if signature['publisher'] not in publishers:
+            fail('publish', 'catalog signer %s is not a declared publisher' % signature['publisher'])
+        pulse_sign.verify(pulse_sign.CATALOG_PREFIX, index, signature,
+                          pulse_sign.hex_bytes(publishers[signature['publisher']]['publicKey']))
+        if args.dry_run:
+            print('dry run: index.json %d bytes, signed by %s' % (len(index), signature['publisher']))
+            return 0
+        if args.output is None:
+            fail('publish', '--output is required to write index.json and index.sig.json')
+        args.output.mkdir(parents=True, exist_ok=True)
+        (args.output / 'index.json').write_bytes(index)
+        (args.output / 'index.sig.json').write_bytes(dump(signature))
+        print('wrote signed catalog: %d extensions -> %s' % (len(extensions), args.output))
         return 0
     except CatalogError as error:
         print('error: %s' % error, file=sys.stderr)

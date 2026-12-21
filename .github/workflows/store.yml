@@ -1,0 +1,77 @@
+name: Extension store
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the signed catalog to Cloudflare R2
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate extension catalog
+        run: python tools/catalog.py validate
+      - name: Run catalog tooling tests
+        run: python -m unittest discover -s tools -p "test_*.py" -v
+      - name: Build unsigned catalog dry run
+        run: python tools/catalog.py build --output dist/unsigned
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-catalog
+          path: dist/unsigned/index.json
+
+  publish:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      STORE_R2_BUCKET: ${{ secrets.STORE_R2_BUCKET }}
+      STORE_PUBLIC_BASE_URL: ${{ vars.STORE_PUBLIC_BASE_URL }}
+      STORE_CATALOG_PRIVATE_KEY_B64: ${{ secrets.STORE_CATALOG_PRIVATE_KEY_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check required publish configuration
+        shell: pwsh
+        run: |
+          $missing = @()
+          foreach ($name in @('CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'STORE_R2_BUCKET', 'STORE_CATALOG_PRIVATE_KEY_B64')) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) { $missing += $name }
+          }
+          if ($missing.Count -gt 0) { throw "Missing repository configuration: $($missing -join ', ')" }
+      - name: Decode catalog signing key
+        shell: pwsh
+        run: |
+          $bytes = [Convert]::FromBase64String($env:STORE_CATALOG_PRIVATE_KEY_B64)
+          [IO.File]::WriteAllBytes("$PWD\tools\catalog.private.blob", $bytes)
+      - name: Build signed catalog
+        shell: pwsh
+        run: |
+          python tools/catalog.py publish --private-key tools/catalog.private.blob --output dist/store
+          if ($LASTEXITCODE -ne 0) { throw 'Signed catalog build failed' }
+      - name: Upload catalog to Cloudflare R2
+        shell: pwsh
+        run: |
+          npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/index.json" --file dist/store/index.json --content-type application/json --remote
+          if ($LASTEXITCODE -ne 0) { throw 'R2 index.json upload failed' }
+          npx --yes wrangler@4 r2 object put "$env:STORE_R2_BUCKET/index.sig.json" --file dist/store/index.sig.json --content-type application/json --remote
+          if ($LASTEXITCODE -ne 0) { throw 'R2 index.sig.json upload failed' }
